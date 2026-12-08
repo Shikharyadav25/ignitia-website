@@ -25,8 +25,32 @@ nav a:hover { text-decoration: underline; }
 h1 { font: 500 clamp(48px, 6vw, 72px)/1.05 var(--serif); letter-spacing: -.025em; margin: 27px 0 16px; }
 .button { display: inline-flex; gap: 30px; align-items: center; background: var(--ink); color: var(--paper); margin-top: 28px; padding: 12px 20px; border-radius: 2px; }
 .button:hover { text-decoration: underline; }
-.cover { position: relative; isolation: isolate; overflow: hidden; aspect-ratio: 1.42; background: var(--ink); color: var(--paper); padding: 21px 26px; border-left: 7px solid var(--saffron); container-type: inline-size; }
-.letter { position: absolute; top: 53%; left: 43%; transform: translate(-50%, -50%) rotate(-12deg); font: italic 500 89cqw/.75 var(--serif); color: var(--saffron); letter-spacing: -.09em; z-index: -1; }
+.cover {
+  --cover-rule: #c3922e;
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  aspect-ratio: 1.65;
+  padding: clamp(24px, 4vw, 54px);
+  background: white;
+  border: 1px solid #d8cfba;
+}
+
+.cover::before,
+.cover::after {
+  position: absolute;
+  width: clamp(24px, 5vw, 56px);
+  height: clamp(18px, 3vw, 34px);
+  border: solid var(--cover-rule);
+  content: "";
+  pointer-events: none;
+}
+
+.cover::before { inset: 12px auto auto 12px; border-width: 1px 0 0 1px; }
+.cover::after { inset: auto 12px 12px auto; border-width: 0 1px 1px 0; }
+.cover img { display: block; width: 100%; height: auto; }
+
 .programme { border-top: 2px solid var(--ink); scroll-margin-top: 20px; padding-block: 26px 56px; }
 .programme p { color: var(--soft); margin-top: 12px; max-width: 54ch; }
 h2 { font: 500 clamp(36px, 4vw, 52px)/1.1 var(--serif); letter-spacing: -.02em; }
@@ -35,8 +59,7 @@ h2 { font: 500 clamp(36px, 4vw, 52px)/1.1 var(--serif); letter-spacing: -.02em; 
 @media (max-width: 680px) {
   header { min-height: 66px; }
   .spread { grid-template-columns: 1fr; gap: 30px; padding-block: 34px; }
-  .cover { aspect-ratio: 2.1; }
-  .letter { font-size: 65cqw; }
+  .cover { aspect-ratio: 1.95; }
   .brand { font-size: 27px; }
 }
 

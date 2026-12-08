@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { catalog, formatDay, type Edition, type Event } from "@/lib/catalog";
 
@@ -19,7 +20,9 @@ export default async function Home() {
           {edition?.tagline && <p>{edition.tagline}</p>}
           <Link className="button" href="/events">View programme <span aria-hidden="true">→</span></Link>
         </div>
-        <div className="cover" aria-hidden="true"><span className="letter">Ig</span></div>
+        <div className="cover" aria-hidden="true">
+          <Image src="/ignitia-logo.png" width={715} height={279} alt="" unoptimized preload />
+        </div>
       </section>
       <section className="programme" aria-labelledby="programme-heading">
         <h2 id="programme-heading">Programme</h2>
