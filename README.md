@@ -1,8 +1,6 @@
 # Ignitia
 
-## Overview
-
-Mobile-first festival programme and registration app for Ignitia. The initial scaffold uses Java 21, Spring Boot, PostgreSQL and Next.js.
+Festival programme website for Ignitia at PSIT, Kanpur. The landing page is available on [GitHub Pages](https://shikharyadav25.github.io/ignitia-website/).
 
 ## Run with Docker
 
@@ -19,15 +17,8 @@ Open http://localhost/ for the website, /healthz for the web check and /api/heal
 
 For local debugging, run `docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d` to expose the database and API on loopback. For public HTTPS, point the domain at the host, allow ports 80 and 443, and set SITE_ADDRESS to the hostname and PUBLIC_BASE_URL to its HTTPS URL before starting Compose.
 
-## Local development
-
-## Environment
-
 ## Project structure
 
 - `backend/` contains the Spring Boot API and its PostgreSQL context test.
 - `frontend/` contains the Next.js App Router site.
 - `docs/` contains the active architecture and design specifications.
-- `AGENTS.md` defines project conventions and checkpoint boundaries.
-
-## Demo script

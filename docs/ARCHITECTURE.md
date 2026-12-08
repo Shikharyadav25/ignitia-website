@@ -6,13 +6,9 @@ Next.js server components call Spring at `API_INTERNAL_URL` (`http://api:8080`).
 
 ### Repo layout
 
-- `AGENTS.md`, `README.md`, `.env.example`, `docker-compose.yml`
-- `docs/` with ARCHITECTURE.md, DESIGN.md
-- `deploy/Caddyfile`
-- `backend/` with base package `app.ignitia.api` and sub-packages `config`, `common` (errors, util), `catalog` (edition, event, gallery), `registration`, `payment`, `health`
-- `backend/src/main/resources/db/migration/` for Flyway
-- `frontend/` with `app/`, `components/`, `lib/` (api.ts, format.ts, types.ts), `public/gallery/`
-- `scripts/` with `smoke.sh` and `sign-webhook.sh`
+- `frontend/` holds the Next.js landing page and its health route.
+- `backend/` holds the Spring Boot API and Flyway migrations.
+- `deploy/Caddyfile` defines the routing used by Docker Compose.
 
 ### Environment variables
 
@@ -26,7 +22,7 @@ Next.js server components call Spring at `API_INTERNAL_URL` (`http://api:8080`).
 | SITE\_ADDRESS | proxy | `:80` locally, the real domain in production (Caddy then issues HTTPS) |
 | PUBLIC\_BASE\_URL | web, api | Used for metadata and absolute links |
 
-### Data model (Flyway, snake\_case)
+### Planned data model (Flyway, snake\_case)
 
 - `editions`: id, slug (unique), name, tagline, starts\_at, ends\_at, venue\_name, is\_current (only one true), is\_published.
 - `events`: id, edition\_id, slug (unique per edition), title, category, summary, description, rules (text array), venue, starts\_at, ends\_at, fee\_paise (bigint, 0 means free), registration\_status (OPEN, CLOSED, COMING\_SOON), featured (bool), contact\_note.
@@ -35,7 +31,7 @@ Next.js server components call Spring at `API_INTERNAL_URL` (`http://api:8080`).
 - `payment_attempts`: id, registration\_id, razorpay\_order\_id (unique), razorpay\_payment\_id (unique, nullable), status (CREATED, PAID, FAILED, DUPLICATE\_PAID), amount\_paise, created\_at, updated\_at.
 - `processed_webhooks`: event\_id (primary key), processed\_at.
 
-### API contract (all JSON, all under /api)
+### Planned API contract
 
 | Method and path | Purpose |
 | --- | --- |
@@ -65,7 +61,7 @@ Next.js server components call Spring at `API_INTERNAL_URL` (`http://api:8080`).
 
 `VALIDATION_FAILED`, `NOT_FOUND`, `REGISTRATION_CLOSED`, `ALREADY_REGISTERED`, `IDEMPOTENCY_KEY_REUSED`, `INVALID_SIGNATURE`, `ORDER_MISMATCH`, `PAYMENT_MISMATCH`, `RETRY_NOT_ALLOWED`, `PAYMENT_PROVIDER_UNAVAILABLE`, `RATE_LIMITED`.
 
-### Frontend routes
+### Planned frontend routes
 
 `/`, `/events`, `/events/[slug]`, `/schedule`, `/gallery`, `/events/[slug]/register`, `/booking/[token]`, plus `not-found`, `error`, `loading`, and `/healthz`.
 
@@ -76,4 +72,6 @@ Next.js server components call Spring at `API_INTERNAL_URL` (`http://api:8080`).
 - Stop booking polling on confirmation, page exit or a bounded timeout. After timeout offer a manual status check. Bound server retries and rate-limit payment-generating actions.
 - At public deployment, check the host's bandwidth and spend controls, set usage alerts, and enable a hard cap where supported. Record who can stop traffic if usage spikes. Use registration contact details only for the disclosed booking purpose. Any future promotional messaging needs a separate opt-in.
 
-[Safety reel](https://www.instagram.com/reel/Ddi5_OkoiDa/)
+### Implementation conventions
+
+Use integer paise for INR amounts and display event timestamps in Asia/Kolkata. Read secrets from the environment and keep participant data out of application logs. Return DTOs from controllers and use problem JSON for API errors. Keep API routes in Spring and use a fake gateway in payment tests.
