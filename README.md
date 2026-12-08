@@ -13,7 +13,7 @@ To try bookings with synthetic events, set `FLYWAY_LOCATIONS=classpath:db/migrat
 - Render provisions the Docker API and private PostgreSQL database from `render.yaml`. The free database is suitable for evaluation and expires after 30 days. Use persistent hosting before collecting real registrations. [Render free service limits](https://render.com/docs/free)
 - Import this repository into Vercel with `frontend` as the root and select Next.js. Set `API_INTERNAL_URL` in Vercel to the public Render service origin before building. Set the production branch to `main`.
 - Add `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` and `RAZORPAY_WEBHOOK_SECRET` to the backend environment for Test Mode payments. In Razorpay Test Mode enable automatic capture and send `payment.captured` to `https://<render-host>/api/webhooks/razorpay`. Use a separate webhook secret.
-- Publish organizer-approved content through a reviewed Flyway migration. Production starts with the Ignitia edition and an empty event schedule. The gallery links to PSIT’s existing archive.
+- Publish organizer-approved content through a reviewed Flyway migration. The currently published programme is a demo. It uses illustrative dates, venues and fees, and demo bookings store sample attendee records. Replace it through a new migration when the organisers approve the programme. The gallery links to PSIT’s existing archive.
 
 ## Verification
 

@@ -21,23 +21,23 @@ class BookingService {
                   @NotBlank @Size(min=2,max=120) String college,
                   @NotNull @Min(1) @Max(4) Integer studyYear,
                   @Pattern(regexp="[a-zA-Z0-9]{3,20}") String rollNo) {}
-    record Booking(UUID id, String token, String hash, long amount, String status, String ref, String event, String edition) {}
+    record Booking(UUID id, String token, String hash, long amount, String status, String ref, String event, String edition, boolean demo) {}
     record Checkout(String keyId, String orderId, long amountPaise, String currency, String merchantName, String description) {}
     record View(String token, String status, boolean requiresPayment, long amountPaise, String currency,
-                String confirmationRef, String eventTitle, Checkout checkout) {}
+                String confirmationRef, String eventTitle, boolean demo, boolean checkoutAvailable, Checkout checkout) {}
     record Created(Booking booking, boolean created) {}
     record Attempt(long id, UUID booking, String order, String status, String payment) {}
-    record Event(long id, long fee, String status) {}
+    record Event(long id, long fee, String status, boolean demo) {}
 
     private static final SecureRandom RANDOM = new SecureRandom();
     private static final String REF_CHARS = "23456789ABCDEFGHJKMNPQRSTUVWXYZ";
     private static final String BOOKING = """
-            select r.*,e.title,d.name from registrations r join events e on r.event_id=e.id
+            select r.*,e.title,e.is_demo,d.name from registrations r join events e on r.event_id=e.id
               join editions d on e.edition_id=d.id where
             """;
     private static final RowMapper<Booking> BOOKING_ROW = (r,i) -> new Booking(r.getObject("id", UUID.class),
             r.getString("token"), r.getString("request_hash"), r.getLong("expected_amount_paise"), r.getString("status"),
-            r.getString("confirmation_ref"), r.getString("title"), r.getString("name"));
+            r.getString("confirmation_ref"), r.getString("title"), r.getString("name"), r.getBoolean("is_demo"));
     private static final RowMapper<Attempt> ATTEMPT_ROW = (r,i) -> new Attempt(r.getLong("id"),
             r.getObject("registration_id", UUID.class), r.getString("razorpay_order_id"), r.getString("status"),
             r.getString("razorpay_payment_id"));
@@ -67,20 +67,25 @@ class BookingService {
             var previous = lookup("r.idempotency_key=?", key);
             if (previous.isPresent()) return replay(previous.get(), hash);
             var event = sql.query("""
-                    select e.id,e.fee_paise,e.registration_status from events e join editions d on d.id=e.edition_id
+                    select e.id,e.fee_paise,e.registration_status,e.is_demo from events e join editions d on d.id=e.edition_id
                     where d.is_current and d.is_published and e.slug=? for share of e
-                    """, (r,i) -> new Event(r.getLong(1),r.getLong(2),r.getString(3)), data.eventSlug())
+                    """, (r,i) -> new Event(r.getLong(1),r.getLong(2),r.getString(3),r.getBoolean(4)), data.eventSlug())
                     .stream().findFirst().orElseThrow(BookingService::missing);
             if (!event.status().equals("OPEN")) throw new ApiProblem(409,"REGISTRATION_CLOSED","Registration is closed.");
             UUID id = UUID.randomUUID();
             byte[] random = new byte[32];
             RANDOM.nextBytes(random);
             String token = Base64.getUrlEncoder().withoutPadding().encodeToString(random);
+            // Public demo bookings use synthetic records, even if a client submits personal details.
+            Signup participant = event.demo()
+                    ? new Signup(data.eventSlug(), "Demo attendee", "demo-" + id + "@example.invalid",
+                            "9999999999", "Demo college", 2, null)
+                    : data;
             int inserted = sql.update("""
                     insert into registrations(id,event_id,token,idempotency_key,request_hash,full_name,email,phone,college,
                     study_year,roll_no,expected_amount_paise) values (?,?,?,?,?,?,?,?,?,?,?,?) on conflict do nothing
-                    """, id,event.id(),token,key,hash,data.fullName(),data.email(),data.phone(),data.college(),
-                    data.studyYear(),data.rollNo(),event.fee());
+                    """, id,event.id(),token,key,hash,participant.fullName(),participant.email(),participant.phone(),participant.college(),
+                    participant.studyYear(),participant.rollNo(),event.fee());
             if (inserted == 0) {
                 return lookup("r.idempotency_key=?", key).map(b -> replay(b,hash)).orElseThrow(() ->
                         new ApiProblem(409,"ALREADY_REGISTERED","A registration already exists. Use your original booking link."));
@@ -130,7 +135,7 @@ class BookingService {
         var config = order == null || booking.status().equals("CONFIRMED") ? null :
                 new Checkout(gateway.keyId(),order,booking.amount(),"INR",booking.edition(),booking.event());
         return new View(booking.token(),booking.status(),booking.amount()>0,booking.amount(),
-                "INR",booking.ref(),booking.event(),config);
+                "INR",booking.ref(),booking.event(),booking.demo(),!gateway.keyId().isBlank(),config);
     }
 
     void verify(Booking booking, String order, String paymentId) {

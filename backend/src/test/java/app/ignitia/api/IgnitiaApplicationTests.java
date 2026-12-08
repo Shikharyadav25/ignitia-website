@@ -14,6 +14,7 @@ import java.util.HexFormat;
 import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
 import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -21,6 +22,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.test.web.servlet.MockMvc;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
@@ -51,17 +53,33 @@ class IgnitiaApplicationTests {
 
     @Autowired MockMvc mvc;
     @Autowired ObjectMapper json;
+    @Autowired JdbcTemplate sql;
     @MockitoBean PaymentGateway gateway;
+
+    @BeforeEach
+    void checkoutDisabledByDefault() {
+        when(gateway.keyId()).thenReturn("");
+    }
+
+    @Test
+    void paidDemoCanBeReservedBeforeRazorpayIsConfigured() throws Exception {
+        register("no-keys-test",signup("design-sprint","unconfigured@example.invalid"))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.status").value("PENDING_PAYMENT"))
+                .andExpect(jsonPath("$.demo").value(true))
+                .andExpect(jsonPath("$.checkoutAvailable").value(false))
+                .andExpect(jsonPath("$.checkout").doesNotExist());
+    }
 
     @Test
     void catalogueAndSchedule() throws Exception {
         mvc.perform(get("/api/editions/current")).andExpect(status().isOk()).andExpect(jsonPath("$.name").value("Ignitia"));
-        mvc.perform(get("/api/events")).andExpect(jsonPath("$.length()").value(8));
-        mvc.perform(get("/api/events").param("category","TECHNICAL")).andExpect(jsonPath("$.length()").value(2));
+        mvc.perform(get("/api/events")).andExpect(jsonPath("$.length()").value(12));
+        mvc.perform(get("/api/events").param("category","TECHNICAL")).andExpect(jsonPath("$.length()").value(3));
         mvc.perform(get("/api/events").param("category","invalid")).andExpect(status().isBadRequest());
         mvc.perform(get("/api/events/missing")).andExpect(status().isNotFound());
         mvc.perform(get("/api/events/demo-1")).andExpect(jsonPath("$.registrationOpen").value(true));
-        mvc.perform(get("/api/schedule")).andExpect(jsonPath("$.days[0].date").value("2030-01-01"));
+        mvc.perform(get("/api/schedule")).andExpect(jsonPath("$.days[2].date").value("2030-01-01"));
         mvc.perform(get("/api/gallery")).andExpect(jsonPath("$[0].assets.length()").value(6));
     }
 
@@ -84,18 +102,20 @@ class IgnitiaApplicationTests {
     @Test
     void paidBookingOnlyConfirmsAfterMatchingCapturedPayment() throws Exception {
         when(gateway.keyId()).thenReturn("rzp_test_fixture");
-        when(gateway.create(eq(100L),anyString())).thenReturn(new PaymentGateway.Order("order_test",100,"INR"));
-        when(gateway.fetch("pay_test")).thenReturn(new PaymentGateway.Payment("pay_test","order_test",100,"INR","authorized"));
-        var response = register("paid-test-key",signup("demo-2","paid@example.invalid")).andExpect(status().isCreated())
-                .andExpect(jsonPath("$.checkout.amountPaise").value(100)).andReturn().getResponse().getContentAsString();
+        when(gateway.create(eq(4900L),anyString())).thenReturn(new PaymentGateway.Order("order_test",4900,"INR"));
+        when(gateway.fetch("pay_test")).thenReturn(new PaymentGateway.Payment("pay_test","order_test",4900,"INR","authorized"));
+        var response = register("paid-test-key",signup("design-sprint","paid@example.invalid")).andExpect(status().isCreated())
+                .andExpect(jsonPath("$.checkout.amountPaise").value(4900)).andReturn().getResponse().getContentAsString();
         String token = json.readTree(response).path("token").asText();
+        assertEquals("Demo attendee", sql.queryForObject(
+                "select full_name from registrations where token=?",String.class,token));
         String verify = json.createObjectNode().put("token",token).put("orderId","order_test").put("paymentId","pay_test")
                 .put("signature",sign("order_test|pay_test","checkout-test-secret")).toString();
         mvc.perform(post("/api/checkout/verify").contentType(MediaType.APPLICATION_JSON).content(verify))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.status").value("PENDING_PAYMENT"));
         String webhook = """
                 {"event":"payment.captured","payload":{"payment":{"entity":{
-                  "id":"pay_test","order_id":"order_test","amount":100,"currency":"INR","status":"captured"
+                  "id":"pay_test","order_id":"order_test","amount":4900,"currency":"INR","status":"captured"
                 }}}}
                 """;
         mvc.perform(post("/api/webhooks/razorpay").header("X-Razorpay-Event-Id","event-test")

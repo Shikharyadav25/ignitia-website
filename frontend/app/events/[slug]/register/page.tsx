@@ -13,8 +13,8 @@ export default async function Register({ params }: { params: Promise<{ slug: str
     <section className="inner prose-page">
       <Link href={`/events/${slug}`}>Back to event</Link>
       <h1>Register for {event.title}</h1>
-      <p>Entry fee · {formatFee(event.feePaise)}</p>
-      {event.registrationOpen ? <RegistrationForm slug={slug} /> : <p>Registration is currently unavailable.</p>}
+      <p>{event.demo ? "Demo fee" : "Entry fee"} · {formatFee(event.feePaise)}</p>
+      {event.registrationOpen ? <RegistrationForm slug={slug} demo={event.demo} /> : <p>Registration is currently unavailable.</p>}
     </section>
   );
 }

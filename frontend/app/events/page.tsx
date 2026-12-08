@@ -10,6 +10,7 @@ export default async function Events({ searchParams }: { searchParams: Promise<{
   return (
     <section className="inner">
       <h1>Events</h1>
+      {events?.some(event => event.demo) && <p>Demo programme. Event details and fees are illustrative.</p>}
       <nav className="filters" aria-label="Event categories">
         <Link href="/events" aria-current={!selected ? "page" : undefined}>All</Link>
         {categories.map(item => <Link key={item} href={`/events?category=${item}`} aria-current={selected === item ? "page" : undefined}>{formatCategory(item)}</Link>)}

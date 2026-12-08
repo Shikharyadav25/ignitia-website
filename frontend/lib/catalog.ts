@@ -13,12 +13,13 @@ export type Event = {
   registrationOpen: boolean;
   registrationStatus: "OPEN" | "CLOSED" | "COMING_SOON";
   featured: boolean;
+  demo: boolean;
   rules: string[];
   contactNote: string | null;
 };
 
 export type Schedule = {
-  days: { date: string; items: { eventSlug: string; title: string; venue: string | null; startsAt: string; category: string }[] }[];
+  days: { date: string; items: { eventSlug: string; title: string; venue: string | null; startsAt: string; category: string; demo: boolean }[] }[];
   venues: string[];
 };
 

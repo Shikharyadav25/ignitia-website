@@ -11,6 +11,7 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
       <Link href="/events">All events</Link>
       <p className="imprint">{formatCategory(event.category)}</p>
       <h1>{event.title}</h1>
+      {event.demo && <p>Demo event. Dates, venues and fees are illustrative.</p>}
       <p>{event.description}</p>
       <dl className="facts">
         <div><dt>When</dt><dd>{event.startsAt ? `${formatDay(event.startsAt)}, ${formatTime(event.startsAt)}` : "TBA"}</dd></div>

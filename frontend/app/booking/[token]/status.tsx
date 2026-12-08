@@ -98,17 +98,19 @@ export default function BookingStatus({ token }: { token: string }) {
   return (
     <>
       {booking?.eventTitle && <h2>{booking.eventTitle}</h2>}
+      {booking?.demo && <p>Demo booking</p>}
       <div role="status">
         {!booking && !error && <p>Checking your booking…</p>}
         {booking?.status === "CONFIRMED" && <p>Confirmed · <strong>{booking.confirmationRef}</strong></p>}
         {booking?.status === "PENDING_PAYMENT" && <p>Payment pending · {formatFee(booking.amountPaise)}</p>}
       </div>
       {error && <p className="form-error" role="alert">{error}</p>}
-      {booking?.status === "PENDING_PAYMENT" && <>
+      {booking?.status === "PENDING_PAYMENT" && !booking.checkoutAvailable && <p>Test checkout opens once Razorpay is connected.</p>}
+      {booking?.status === "PENDING_PAYMENT" && booking.checkoutAvailable && <>
         <Script src="https://checkout.razorpay.com/v1/checkout.js" onReady={() => setReady(true)}
           onError={() => setError("Razorpay could not load. Reload this booking to try again.")} />
         <div className="booking-actions">
-          <button className="button" onClick={pay} disabled={!ready || busy || polling}>{busy ? "Opening checkout…" : "Pay with Razorpay"}</button>
+          <button className="button" onClick={pay} disabled={!ready || busy || polling}>{busy ? "Opening checkout…" : "Pay in Razorpay Test Mode"}</button>
           <button className="button secondary" onClick={() => { setError(""); void refresh(); }}>Check status</button>
         </div>
       </>}

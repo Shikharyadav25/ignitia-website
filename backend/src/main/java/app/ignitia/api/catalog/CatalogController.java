@@ -23,9 +23,9 @@ class CatalogController {
 
     record Edition(String slug, String name, String tagline, Instant startsAt, Instant endsAt, String venueName) {}
     record Event(String slug, String title, String category, String summary, String venue, Instant startsAt,
-                 Instant endsAt, long feePaise, String registrationStatus, boolean registrationOpen, boolean featured,
+                 Instant endsAt, long feePaise, String registrationStatus, boolean registrationOpen, boolean featured, boolean demo,
                  String description, List<String> rules, String contactNote) {}
-    record ScheduleItem(String eventSlug, String title, String venue, Instant startsAt, Instant endsAt, String category) {}
+    record ScheduleItem(String eventSlug, String title, String venue, Instant startsAt, Instant endsAt, String category, boolean demo) {}
     record Day(LocalDate date, List<ScheduleItem> items) {}
     record Schedule(List<Day> days, List<String> venues) {}
     record Asset(long id, String src, String thumbSrc, String alt, String caption, int width, int height) {}
@@ -59,7 +59,7 @@ class CatalogController {
         var events = events(null).getBody();
         var groups = events.stream().filter(e -> e.startsAt() != null).collect(Collectors.groupingBy(
                 e -> e.startsAt().atZone(IST).toLocalDate(), TreeMap::new,
-                Collectors.mapping(e -> new ScheduleItem(e.slug(), e.title(), e.venue(), e.startsAt(), e.endsAt(), e.category()), Collectors.toList())));
+                Collectors.mapping(e -> new ScheduleItem(e.slug(), e.title(), e.venue(), e.startsAt(), e.endsAt(), e.category(), e.demo()), Collectors.toList())));
         return cached(new Schedule(groups.entrySet().stream().map(e -> new Day(e.getKey(), e.getValue())).toList(),
                 events.stream().map(Event::venue).filter(Objects::nonNull).distinct().sorted().toList()));
     }
@@ -79,7 +79,7 @@ class CatalogController {
         String status = r.getString("registration_status");
         return new Event(r.getString("slug"), r.getString("title"), r.getString("category"), r.getString("summary"),
                 r.getString("venue"), time(r, "starts_at"), time(r, "ends_at"), r.getLong("fee_paise"), status,
-                status.equals("OPEN"), r.getBoolean("featured"), r.getString("description"),
+                status.equals("OPEN"), r.getBoolean("featured"), r.getBoolean("is_demo"), r.getString("description"),
                 List.of((String[]) r.getArray("rules").getArray()), r.getString("contact_note"));
     }
 

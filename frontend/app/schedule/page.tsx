@@ -9,6 +9,7 @@ export default async function SchedulePage() {
   return (
     <section className="inner">
       <h1>Schedule</h1>
+      {schedule?.days.some(day => day.items.some(event => event.demo)) && <p>Demo schedule. Dates and venues are illustrative.</p>}
       {schedule?.days.length ? schedule.days.map(day => (
         <section className="schedule-day" key={day.date}>
           <h2>{formatDay(day.date + "T00:00:00+05:30")}</h2>

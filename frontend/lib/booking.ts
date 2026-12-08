@@ -7,6 +7,8 @@ export type Booking = {
   currency: string;
   confirmationRef: string | null;
   eventTitle: string;
+  demo: boolean;
+  checkoutAvailable: boolean;
   checkout: Checkout | null;
 };
 
