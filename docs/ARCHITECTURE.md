@@ -68,3 +68,12 @@ Next.js server components call Spring at `API_INTERNAL_URL` (`http://api:8080`).
 ### Frontend routes
 
 `/`, `/events`, `/events/[slug]`, `/schedule`, `/gallery`, `/events/[slug]/register`, `/booking/[token]`, plus `not-found`, `error`, `loading`, and `/healthz`.
+
+### Public deployment and participant safety
+
+- Verify keyboard-only navigation through event selection, registration, checkout return and booking status. Announce pending and confirmed states to assistive technology.
+- Keep PostgreSQL on the private network. Require proof of booking ownership before returning a previous booking token or its checkout prefill. A matching email alone is insufficient. A matching idempotency key and request hash may replay the original submission.
+- Stop booking polling on confirmation, page exit or a bounded timeout. After timeout offer a manual status check. Bound server retries and rate-limit payment-generating actions.
+- At public deployment, check the host's bandwidth and spend controls, set usage alerts, and enable a hard cap where supported. Record who can stop traffic if usage spikes. Use registration contact details only for the disclosed booking purpose. Any future promotional messaging needs a separate opt-in.
+
+[Safety reel](https://www.instagram.com/reel/Ddi5_OkoiDa/)

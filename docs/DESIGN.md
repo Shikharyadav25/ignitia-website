@@ -46,3 +46,11 @@ No dark mode. No gradients anywhere.
 ### Accessibility
 
 Semantic landmarks, one h1 per page, visible focus, 44px touch targets, labelled form fields, alt text on every image, 4.5:1 contrast for text.
+
+### Frontend review for Ignitia
+
+- Lead with the programme. On a 360px screen, visitors should be able to identify an event, read its time and venue, and find its primary action. Group related information through spacing. Remove badges and repeated labels that add no information. [UI editing examples](https://www.instagram.com/reel/DfcnAJFhAa1/)
+- Align times and fees with tabular numerals. Test long event titles, headline wrapping, focus outlines and touch targets with realistic content. If loading placeholders are needed, reserve the final row height. Payment success always waits for backend confirmation. [Design terminology and examples](https://www.instagram.com/reel/Dgnq6kfMR_8/)
+- Use the gallery lightbox as the place to apply motion from the visual references. Use a CSS fade, return focus to the thumbnail on close, and skip the transition with reduced motion. Keep native scrolling on the programme and registration pages. [Animation references](https://www.instagram.com/reel/Dej3oaeqrry/)
+- Review each implemented screen in the browser against one visitor task. On the schedule, find an event by day and venue. On its detail page, find the fee and registration action. Repeat at 360px and with keyboard navigation. [Hallmark](https://github.com/nutlope/hallmark)
+- Review screenshots of the same event at phone and desktop widths. Look first at reading order, then at type, spacing and copy. Verify that a long title still leaves the time, fee and registration status easy to scan. [Unslop](https://github.com/heydamir/unslop)

@@ -1,6 +1,12 @@
 import type { NextConfig } from "next";
 
-const config: NextConfig = {
+const pagesBasePath = process.env.PAGES_BASE_PATH;
+
+const config: NextConfig = pagesBasePath !== undefined ? {
+  output: "export",
+  basePath: pagesBasePath,
+  trailingSlash: true,
+} : {
   output: "standalone",
   async rewrites() {
     if (process.env.NODE_ENV === "production") return [];

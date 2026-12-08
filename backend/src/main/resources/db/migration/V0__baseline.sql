@@ -1,0 +1,1 @@
+-- Initial schema baseline. Tables arrive with the catalog migration.
