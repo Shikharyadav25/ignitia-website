@@ -1,16 +1,21 @@
 import type { NextConfig } from "next";
 
-const pagesBasePath = process.env.PAGES_BASE_PATH;
-
-const config: NextConfig = pagesBasePath !== undefined ? {
-  output: "export",
-  basePath: pagesBasePath,
-  trailingSlash: true,
-} : {
+const config: NextConfig = {
   output: "standalone",
   async rewrites() {
-    if (process.env.NODE_ENV === "production") return [];
-    return [{ source: "/api/:path*", destination: "http://localhost:8080/api/:path*" }];
+    const origin = process.env.API_INTERNAL_URL ??
+      (process.env.NODE_ENV === "development" ? "http://localhost:8080" : undefined);
+    return origin ? [{ source: "/api/:path*", destination: new URL("/api/:path*", origin).href }] : [];
+  },
+  async headers() {
+    return [{
+      source: "/booking/:token",
+      headers: [
+        { key: "Referrer-Policy", value: "no-referrer" },
+        { key: "Cache-Control", value: "private, no-store" },
+        { key: "X-Robots-Tag", value: "noindex, nofollow" },
+      ],
+    }];
   },
 };
 

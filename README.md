@@ -1,24 +1,22 @@
 # Ignitia
 
-Festival programme website for Ignitia at PSIT, Kanpur. The landing page is available on [GitHub Pages](https://shikharyadav25.github.io/ignitia-website/).
+Festival programme, schedule, gallery and registration website for Ignitia at PSIT, Kanpur.
 
-## Run with Docker
+## Local Docker
 
-From the repository root, initialize the local settings once. Set a private database password before the first startup.
+Copy `.env.example` to `.env`, set a local database password, then run `docker compose up --build -d`. The guide runs at [localhost](http://localhost/). The backend readiness endpoint is `/api/health`. Shut down with `docker compose down` to retain PostgreSQL data.
 
-```sh
-cp .env.example .env
-docker compose up --build -d
-docker compose ps
-docker compose logs -f api
-```
+To try bookings with synthetic events, set `FLYWAY_LOCATIONS=classpath:db/migration,classpath:db/demo` in the backend environment and use a separate PostgreSQL database. Do this before the first startup of that database. Keep the default migration locations in production.
 
-Open http://localhost/ for the website, /healthz for the web check and /api/health for database readiness. Exit the log stream with Ctrl+C. Stop the stack and retain its database with `docker compose down`. Restart it with `docker compose up -d`.
+## Deployment
 
-For local debugging, run `docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d` to expose the database and API on loopback. For public HTTPS, point the domain at the host, allow ports 80 and 443, and set SITE_ADDRESS to the hostname and PUBLIC_BASE_URL to its HTTPS URL before starting Compose.
+- Render provisions the Docker API and private PostgreSQL database from `render.yaml`. The free database is suitable for evaluation and expires after 30 days. Use persistent hosting before collecting real registrations. [Render free service limits](https://render.com/docs/free)
+- Import this repository into Vercel with `frontend` as the root and select Next.js. Set `API_INTERNAL_URL` in Vercel to the public Render service origin before building. Set the production branch to `main`.
+- Add `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` and `RAZORPAY_WEBHOOK_SECRET` to the backend environment for Test Mode payments. In Razorpay Test Mode enable automatic capture and send `payment.captured` to `https://<render-host>/api/webhooks/razorpay`. Use a separate webhook secret.
+- Publish organizer-approved content through a reviewed Flyway migration. Production starts with the Ignitia edition and an empty event schedule. The gallery links to PSIT’s existing archive.
 
-## Project structure
+## Verification
 
-- `backend/` contains the Spring Boot API and its PostgreSQL context test.
-- `frontend/` contains the Next.js App Router site.
-- `docs/` contains the active architecture and design specifications.
+Run `./mvnw verify` in `backend` with Docker running. Run `npm ci`, `npm run lint` and `npm run build` in `frontend`.
+
+The backend and its database migrations live in `backend/`. The Next.js app lives in `frontend/`. Docker Compose runs both behind the Caddy configuration in `deploy/`.

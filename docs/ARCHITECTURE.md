@@ -22,16 +22,16 @@ Next.js server components call Spring at `API_INTERNAL_URL` (`http://api:8080`).
 | SITE\_ADDRESS | proxy | `:80` locally, the real domain in production (Caddy then issues HTTPS) |
 | PUBLIC\_BASE\_URL | web, api | Used for metadata and absolute links |
 
-### Planned data model (Flyway, snake\_case)
+### Data model (Flyway, snake\_case)
 
 - `editions`: id, slug (unique), name, tagline, starts\_at, ends\_at, venue\_name, is\_current (only one true), is\_published.
 - `events`: id, edition\_id, slug (unique per edition), title, category, summary, description, rules (text array), venue, starts\_at, ends\_at, fee\_paise (bigint, 0 means free), registration\_status (OPEN, CLOSED, COMING\_SOON), featured (bool), contact\_note.
 - `gallery_assets`: id, edition\_id, src, thumb\_src, alt, caption, width, height, display\_order.
 - `registrations`: id (uuid), event\_id, token (unique, 43-char base64url), idempotency\_key (unique), request\_hash, full\_name, email, phone, college, study\_year, roll\_no, expected\_amount\_paise, currency (INR), status (PENDING\_PAYMENT, CONFIRMED), confirmation\_ref (unique, nullable), created\_at, confirmed\_at. Partial unique index on (event\_id, lower(email)) for status in PENDING\_PAYMENT, CONFIRMED.
-- `payment_attempts`: id, registration\_id, razorpay\_order\_id (unique), razorpay\_payment\_id (unique, nullable), status (CREATED, PAID, FAILED, DUPLICATE\_PAID), amount\_paise, created\_at, updated\_at.
+- `payment_attempts`: id, registration\_id, razorpay\_order\_id (unique), razorpay\_payment\_id (unique, nullable), status (CREATING, CREATED, PAID, FAILED, DUPLICATE\_PAID), amount\_paise, created\_at, updated\_at.
 - `processed_webhooks`: event\_id (primary key), processed\_at.
 
-### Planned API contract
+### API contract
 
 | Method and path | Purpose |
 | --- | --- |
@@ -52,7 +52,7 @@ Next.js server components call Spring at `API_INTERNAL_URL` (`http://api:8080`).
 - The fee is always read from the database at signup and stored as `expected_amount_paise`. The client never sends an amount.
 - Free events (fee 0) are confirmed immediately with a reference and no order.
 - Paid events: save the registration, call Razorpay outside any DB transaction, then save the payment attempt with the order id before returning checkout config.
-- Confirmation happens only in `PaymentConfirmationService.confirm(...)`, one transaction that locks the registration row, checks the order belongs to it, checks amount and currency equal the expected values, marks the attempt PAID, sets the registration CONFIRMED and generates the reference. If already CONFIRMED it returns the existing state. A second, different captured payment is recorded as DUPLICATE\_PAID and logged for manual refund.
+- Confirmation happens only in `BookingService.confirm(...)`, one transaction that locks the registration row, checks the order belongs to it, checks amount and currency equal the expected values, marks the attempt PAID, sets the registration CONFIRMED and generates the reference. If already CONFIRMED it returns the existing state. A second, different captured payment is recorded as DUPLICATE\_PAID and logged for manual refund.
 - Confirmation reference: `IGN` + 6 characters from `23456789ABCDEFGHJKMNPQRSTUVWXYZ`, retried on collision.
 - Signature checks use HMAC-SHA256 with a constant-time comparison. Checkout: HMAC of `orderId|paymentId` with the key secret. Webhook: HMAC of the raw request bytes with the webhook secret, compared to header `X-Razorpay-Signature`.
 - A failed event never overwrites PAID. Duplicate or out-of-order webhooks never issue a second reference.
@@ -61,7 +61,7 @@ Next.js server components call Spring at `API_INTERNAL_URL` (`http://api:8080`).
 
 `VALIDATION_FAILED`, `NOT_FOUND`, `REGISTRATION_CLOSED`, `ALREADY_REGISTERED`, `IDEMPOTENCY_KEY_REUSED`, `INVALID_SIGNATURE`, `ORDER_MISMATCH`, `PAYMENT_MISMATCH`, `RETRY_NOT_ALLOWED`, `PAYMENT_PROVIDER_UNAVAILABLE`, `RATE_LIMITED`.
 
-### Planned frontend routes
+### Frontend routes
 
 `/`, `/events`, `/events/[slug]`, `/schedule`, `/gallery`, `/events/[slug]/register`, `/booking/[token]`, plus `not-found`, `error`, `loading`, and `/healthz`.
 

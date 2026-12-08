@@ -1,6 +1,11 @@
 spring:
+  flyway:
+    locations: ${FLYWAY_LOCATIONS:classpath:db/migration}
   datasource:
     url: jdbc:postgresql://${POSTGRES_HOST:localhost}:${POSTGRES_PORT:5432}/${POSTGRES_DB:ignitia}
+    hikari:
+      maximum-pool-size: 5
+      connection-timeout: 3000
     username: ${POSTGRES_USER:ignitia}
     password: ${POSTGRES_PASSWORD:}
   jpa:
@@ -11,6 +16,7 @@ spring:
     serialization:
       write-dates-as-timestamps: false
 server:
+  port: ${PORT:8080}
   shutdown: graceful
   forward-headers-strategy: framework
 razorpay:
