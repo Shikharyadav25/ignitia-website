@@ -20,7 +20,7 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
       </dl>
       {event.rules.length > 0 && <section><h2>Rules</h2><ul>{event.rules.map((rule, index) => <li key={index}>{rule}</li>)}</ul></section>}
       {event.contactNote && <p>{event.contactNote}</p>}
-      {event.registrationOpen ? <Link className="button" href={`/events/${slug}/register`}>Register</Link> :
+      {event.registrationOpen ? <Link className="button" href={`/events/${slug}/register`}>{event.feePaise ? "Book and pay" : "Register free"}</Link> :
         <p>{event.registrationStatus === "CLOSED" ? "Registration is closed." : "Registration has yet to open."}</p>}
     </section>
   );

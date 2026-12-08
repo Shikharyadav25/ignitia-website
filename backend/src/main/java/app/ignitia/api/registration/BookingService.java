@@ -21,7 +21,7 @@ class BookingService {
                   @NotBlank @Size(min=2,max=120) String college,
                   @NotNull @Min(1) @Max(4) Integer studyYear,
                   @Pattern(regexp="[a-zA-Z0-9]{3,20}") String rollNo) {}
-    record Booking(UUID id, String token, String hash, long amount, String status, String ref, String event, String edition, boolean demo) {}
+    record Booking(UUID id, UUID owner, String token, String hash, long amount, String status, String ref, String event, String edition, boolean demo) {}
     record Checkout(String keyId, String orderId, long amountPaise, String currency, String merchantName, String description) {}
     record View(String token, String status, boolean requiresPayment, long amountPaise, String currency,
                 String confirmationRef, String eventTitle, boolean demo, boolean checkoutAvailable, Checkout checkout) {}
@@ -35,7 +35,7 @@ class BookingService {
             select r.*,e.title,e.is_demo,d.name from registrations r join events e on r.event_id=e.id
               join editions d on e.edition_id=d.id where
             """;
-    private static final RowMapper<Booking> BOOKING_ROW = (r,i) -> new Booking(r.getObject("id", UUID.class),
+    private static final RowMapper<Booking> BOOKING_ROW = (r,i) -> new Booking(r.getObject("id", UUID.class), r.getObject("account_id", UUID.class),
             r.getString("token"), r.getString("request_hash"), r.getLong("expected_amount_paise"), r.getString("status"),
             r.getString("confirmation_ref"), r.getString("title"), r.getString("name"), r.getBoolean("is_demo"));
     private static final RowMapper<Attempt> ATTEMPT_ROW = (r,i) -> new Attempt(r.getLong("id"),
@@ -54,7 +54,7 @@ class BookingService {
         this.json = json;
     }
 
-    Created register(String key, Signup input) {
+    Created register(UUID owner, String key, Signup input) {
         if (key == null || !key.matches("[A-Za-z0-9_-]{8,100}")) throw invalid("A valid Idempotency-Key is required.");
         String phone = input.phone().replace(" ", "");
         if (!phone.matches("(?:\\+91|91|0)?[6-9][0-9]{9}")) throw invalid("Enter a valid Indian mobile number.");
@@ -65,12 +65,14 @@ class BookingService {
 
         return tx.execute(transaction -> {
             var previous = lookup("r.idempotency_key=?", key);
-            if (previous.isPresent()) return replay(previous.get(), hash);
+            if (previous.isPresent()) return replay(previous.get(), owner, hash);
             var event = sql.query("""
                     select e.id,e.fee_paise,e.registration_status,e.is_demo from events e join editions d on d.id=e.edition_id
                     where d.is_current and d.is_published and e.slug=? for share of e
                     """, (r,i) -> new Event(r.getLong(1),r.getLong(2),r.getString(3),r.getBoolean(4)), data.eventSlug())
                     .stream().findFirst().orElseThrow(BookingService::missing);
+            var existing = sql.query(BOOKING + "r.account_id=? and r.event_id=?", BOOKING_ROW, owner, event.id());
+            if (!existing.isEmpty()) return new Created(existing.getFirst(), false);
             if (!event.status().equals("OPEN")) throw new ApiProblem(409,"REGISTRATION_CLOSED","Registration is closed.");
             UUID id = UUID.randomUUID();
             byte[] random = new byte[32];
@@ -82,13 +84,16 @@ class BookingService {
                             "9999999999", "Demo college", 2, null)
                     : data;
             int inserted = sql.update("""
-                    insert into registrations(id,event_id,token,idempotency_key,request_hash,full_name,email,phone,college,
-                    study_year,roll_no,expected_amount_paise) values (?,?,?,?,?,?,?,?,?,?,?,?) on conflict do nothing
-                    """, id,event.id(),token,key,hash,participant.fullName(),participant.email(),participant.phone(),participant.college(),
+                    insert into registrations(id,account_id,event_id,token,idempotency_key,request_hash,full_name,email,phone,college,
+                    study_year,roll_no,expected_amount_paise) values (?,?,?,?,?,?,?,?,?,?,?,?,?) on conflict do nothing
+                    """, id,owner,event.id(),token,key,hash,participant.fullName(),participant.email(),participant.phone(),participant.college(),
                     participant.studyYear(),participant.rollNo(),event.fee());
             if (inserted == 0) {
-                return lookup("r.idempotency_key=?", key).map(b -> replay(b,hash)).orElseThrow(() ->
-                        new ApiProblem(409,"ALREADY_REGISTERED","A registration already exists. Use your original booking link."));
+                var retry = lookup("r.idempotency_key=?", key);
+                if (retry.isPresent()) return replay(retry.get(), owner, hash);
+                var duplicate = sql.query(BOOKING + "r.account_id=? and r.event_id=?", BOOKING_ROW, owner, event.id());
+                if (!duplicate.isEmpty()) return new Created(duplicate.getFirst(), false);
+                throw new ApiProblem(409,"ALREADY_REGISTERED","A registration already exists. Use your original booking link.");
             }
             if (event.fee() == 0) markConfirmed(id);
             return new Created(lookup("r.id=?",id).orElseThrow(), true);
@@ -98,6 +103,17 @@ class BookingService {
     Booking byToken(String token) {
         if (!token.matches("[A-Za-z0-9_-]{43}")) throw missing();
         return lookup("r.token=?",token).orElseThrow(BookingService::missing);
+    }
+
+    Booking ownedBooking(String token, UUID owner) {
+        var booking = byToken(token);
+        if (booking.owner() != null && !booking.owner().equals(owner)) throw missing();
+        return booking;
+    }
+
+    List<View> accountBookings(UUID owner) {
+        return sql.query(BOOKING + "r.account_id=? order by r.created_at desc", BOOKING_ROW, owner)
+                .stream().map(booking -> view(booking, null)).toList();
     }
 
     View checkout(Booking booking) {
@@ -193,7 +209,8 @@ class BookingService {
         return sql.query(BOOKING + predicate,BOOKING_ROW,value).stream().findFirst();
     }
 
-    private Created replay(Booking booking, String hash) {
+    private Created replay(Booking booking, UUID owner, String hash) {
+        if (!owner.equals(booking.owner())) throw new ApiProblem(409,"IDEMPOTENCY_KEY_USED","Start a new booking request.");
         if (!hash.equals(booking.hash())) throw new ApiProblem(422,"IDEMPOTENCY_KEY_REUSED","This request key belongs to a different registration.");
         return new Created(booking,false);
     }

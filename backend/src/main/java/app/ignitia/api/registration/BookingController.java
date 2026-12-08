@@ -1,6 +1,7 @@
 package app.ignitia.api.registration;
 
 import app.ignitia.api.common.ApiProblem;
+import app.ignitia.api.account.AccountService;
 import app.ignitia.api.payment.PaymentGateway.Payment;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.http.HttpServletRequest;
@@ -26,13 +27,15 @@ class BookingController {
     record Window(long minute, int calls) {}
     private final Map<String, Window> windows = new LinkedHashMap<>();
     private final BookingService bookings;
+    private final AccountService accounts;
     private final ObjectMapper json;
     private final String checkoutSecret;
     private final String webhookSecret;
 
-    BookingController(BookingService bookings, ObjectMapper json, @Value("${razorpay.key-secret}") String checkoutSecret,
+    BookingController(BookingService bookings, AccountService accounts, ObjectMapper json, @Value("${razorpay.key-secret}") String checkoutSecret,
                       @Value("${razorpay.webhook-secret}") String webhookSecret) {
         this.bookings=bookings;
+        this.accounts=accounts;
         this.json=json;
         this.checkoutSecret=checkoutSecret;
         this.webhookSecret=webhookSecret;
@@ -42,25 +45,36 @@ class BookingController {
     ResponseEntity<BookingService.View> register(@RequestHeader(name="Idempotency-Key",required=false) String key,
                                                 @Valid @RequestBody BookingService.Signup signup, HttpServletRequest request) {
         limit(request.getRemoteAddr());
-        var result = bookings.register(key,signup);
+        var result = bookings.register(accounts.require(request).id(),key,signup);
         return privateResponse(result.created() ? 201 : 200,bookings.checkout(result.booking()));
     }
 
     @GetMapping("/bookings/{token}")
-    ResponseEntity<BookingService.View> booking(@PathVariable String token) {
-        return privateResponse(200,bookings.view(bookings.byToken(token),null));
+    ResponseEntity<BookingService.View> booking(@PathVariable String token, HttpServletRequest request) {
+        return privateResponse(200,bookings.view(bookingForRequest(token, request),null));
+    }
+
+    @GetMapping("/account/bookings")
+    ResponseEntity<List<BookingService.View>> myBookings(HttpServletRequest request) {
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(bookings.accountBookings(accounts.require(request).id()));
+    }
+
+    private BookingService.Booking bookingForRequest(String token, HttpServletRequest request) {
+        var booking = bookings.byToken(token);
+        if (booking.owner() == null) return booking;
+        return bookings.ownedBooking(token, accounts.require(request).id());
     }
 
     @PostMapping("/checkout/retry")
     ResponseEntity<BookingService.View> retry(@Valid @RequestBody Retry body, HttpServletRequest request) {
         limit(request.getRemoteAddr());
-        return privateResponse(200,bookings.checkout(bookings.byToken(body.token())));
+        return privateResponse(200,bookings.checkout(bookingForRequest(body.token(), request)));
     }
 
     @PostMapping("/checkout/verify")
     ResponseEntity<BookingService.View> verify(@Valid @RequestBody Verify body, HttpServletRequest request) {
         limit(request.getRemoteAddr());
-        var booking = bookings.byToken(body.token());
+        var booking = bookingForRequest(body.token(), request);
         authenticate((body.orderId()+"|"+body.paymentId()).getBytes(StandardCharsets.UTF_8),body.signature(),checkoutSecret);
         bookings.verify(booking,body.orderId(),body.paymentId());
         return privateResponse(200,bookings.view(bookings.byToken(body.token()),null));

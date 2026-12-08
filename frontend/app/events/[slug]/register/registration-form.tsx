@@ -1,14 +1,29 @@
 "use client";
 
-import { useRef, useState, type FormEvent } from "react";
+import Link from "next/link";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { bookingRequest } from "@/lib/booking";
 
 export default function RegistrationForm({ slug, demo }: { slug: string; demo: boolean }) {
   const router = useRouter();
+  const [account, setAccount] = useState<"loading" | "active" | "signed-out" | "unavailable">("loading");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const last = useRef<{ body: string; key: string } | null>(null);
+
+  useEffect(() => {
+    const request = new AbortController();
+    fetch("/api/account", {
+      cache: "no-store", signal: AbortSignal.any([request.signal, AbortSignal.timeout(45_000)]),
+    }).then(response => {
+      if (request.signal.aborted) return;
+      setAccount(response.ok ? "active" : response.status === 401 ? "signed-out" : "unavailable");
+    }).catch(() => {
+      if (!request.signal.aborted) setAccount("unavailable");
+    });
+    return () => request.abort();
+  }, []);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -41,10 +56,17 @@ export default function RegistrationForm({ slug, demo }: { slug: string; demo: b
       });
       router.replace(`/booking/${booking.token}`);
     } catch (failure) {
+      if (failure instanceof Error && failure.message === "Sign in to continue.") setAccount("signed-out");
       setError(failure instanceof Error ? failure.message : "Registration could not be submitted.");
       setBusy(false);
     }
   }
+
+  if (account === "loading") return <p role="status">Checking your account…</p>;
+  if (account === "unavailable") return <p role="alert">The account service is unavailable. Refresh to try again.</p>;
+  if (account === "signed-out") return (
+    <Link className="button" href={`/login?next=${encodeURIComponent(`/events/${slug}/register`)}`}>Log in to book</Link>
+  );
 
   return (
     <form className="registration" onSubmit={submit}>

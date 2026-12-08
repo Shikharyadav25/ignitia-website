@@ -20,7 +20,9 @@ export default async function Events({ searchParams }: { searchParams: Promise<{
           <div className="small">{event.startsAt ? <time dateTime={event.startsAt}>{formatDay(event.startsAt)}<br />{formatTime(event.startsAt)}</time> : "Time TBA"}</div>
           <div><Link className="event-title" href={`/events/${event.slug}`}>{event.title}</Link><p>{event.summary}</p></div>
           <div>{event.venue ?? "Venue TBA"}</div>
-          <div className="small">{formatFee(event.feePaise)}<br />{event.registrationOpen ? "Registration open" : event.registrationStatus === "CLOSED" ? "Registration closed" : "Registration pending"}</div>
+          <div className="small">{formatFee(event.feePaise)}<br />{event.registrationOpen ? "Registration open" : event.registrationStatus === "CLOSED" ? "Registration closed" : "Registration pending"}
+            {event.registrationOpen && <><br /><Link href={`/events/${event.slug}/register`}>{event.feePaise ? "Book and pay" : "Register free"}</Link></>}
+          </div>
         </li>
       ))}</ul> : <p>{selected ? "No events in this category have been published." : "The festival programme has yet to be announced."}</p>}
     </section>

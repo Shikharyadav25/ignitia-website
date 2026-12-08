@@ -25,6 +25,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
               <Link href="/events">Events</Link>
               <Link href="/schedule">Schedule</Link>
               <Link href="/gallery">Gallery</Link>
+              <Link className="login-link" href="/login">Log in <span aria-hidden="true">↗</span></Link>
             </nav>
           </header>
           <main id="main" tabIndex={-1}>{children}</main>

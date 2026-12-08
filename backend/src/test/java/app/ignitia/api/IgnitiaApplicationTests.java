@@ -11,6 +11,8 @@ import app.ignitia.api.payment.PaymentGateway;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.nio.charset.StandardCharsets;
 import java.util.HexFormat;
+import java.util.UUID;
+import jakarta.servlet.http.Cookie;
 import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
 import org.springframework.http.MediaType;
@@ -56,9 +58,12 @@ class IgnitiaApplicationTests {
     @Autowired JdbcTemplate sql;
     @MockitoBean PaymentGateway gateway;
 
+    private Cookie session;
+
     @BeforeEach
-    void checkoutDisabledByDefault() {
+    void checkoutDisabledByDefault() throws Exception {
         when(gateway.keyId()).thenReturn("");
+        session = createAccount();
     }
 
     @Test
@@ -84,7 +89,7 @@ class IgnitiaApplicationTests {
     }
 
     @Test
-    void freeBookingReplaysAndDoesNotDiscloseTokenToSecondRequest() throws Exception {
+    void freeBookingBelongsToTheSignedInAccount() throws Exception {
         String email = "free@example.invalid";
         String body = signup("demo-1",email);
         String response = register("free-test-key",body).andExpect(status().isCreated())
@@ -92,8 +97,13 @@ class IgnitiaApplicationTests {
         String token = json.readTree(response).path("token").asText();
         register("free-test-key",body).andExpect(status().isOk()).andExpect(jsonPath("$.token").value(token));
         register("free-test-key",signup("demo-1","different@example.invalid")).andExpect(status().isUnprocessableEntity());
-        register("other-test-key",body).andExpect(status().isConflict()).andExpect(jsonPath("$.token").doesNotExist());
-        mvc.perform(get("/api/bookings/"+token)).andExpect(status().isOk())
+        register("other-test-key",body).andExpect(status().isOk()).andExpect(jsonPath("$.token").value(token));
+        mvc.perform(get("/api/bookings/"+token).cookie(createAccount())).andExpect(status().isNotFound());
+        mvc.perform(get("/api/account/bookings").cookie(session)).andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].token").value(token));
+        mvc.perform(post("/api/registrations").header("Idempotency-Key", "anonymous-test")
+                .contentType(MediaType.APPLICATION_JSON).content(body)).andExpect(status().isUnauthorized());
+        mvc.perform(get("/api/bookings/"+token).cookie(session)).andExpect(status().isOk())
                 .andExpect(jsonPath("$.email").doesNotExist())
                 .andExpect(jsonPath("$.status").value("CONFIRMED"));
         register("closed-test-key",signup("demo-7","closed@example.invalid")).andExpect(status().isConflict());
@@ -111,7 +121,7 @@ class IgnitiaApplicationTests {
                 "select full_name from registrations where token=?",String.class,token));
         String verify = json.createObjectNode().put("token",token).put("orderId","order_test").put("paymentId","pay_test")
                 .put("signature",sign("order_test|pay_test","checkout-test-secret")).toString();
-        mvc.perform(post("/api/checkout/verify").contentType(MediaType.APPLICATION_JSON).content(verify))
+        mvc.perform(post("/api/checkout/verify").cookie(session).contentType(MediaType.APPLICATION_JSON).content(verify))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.status").value("PENDING_PAYMENT"));
         String webhook = """
                 {"event":"payment.captured","payload":{"payment":{"entity":{
@@ -125,14 +135,23 @@ class IgnitiaApplicationTests {
                     .header("X-Razorpay-Signature",sign(webhook,"webhook-test-secret")).content(webhook))
                     .andExpect(status().isNoContent());
         }
-        var booking = mvc.perform(get("/api/bookings/"+token)).andExpect(status().isOk())
+        var booking = mvc.perform(get("/api/bookings/"+token).cookie(session)).andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("CONFIRMED")).andReturn().getResponse().getContentAsString();
         assertEquals(9,json.readTree(booking).path("confirmationRef").asText().length());
     }
 
     private org.springframework.test.web.servlet.ResultActions register(String key, String body) throws Exception {
-        return mvc.perform(post("/api/registrations").header("Idempotency-Key",key)
+        return mvc.perform(post("/api/registrations").cookie(session).header("Idempotency-Key",key)
                 .contentType(MediaType.APPLICATION_JSON).content(body));
+    }
+
+    private Cookie createAccount() throws Exception {
+        String credentials = json.createObjectNode().put("username", UUID.randomUUID().toString().replace("-", ""))
+                .put("password", "test-only-password").toString();
+        String setCookie = mvc.perform(post("/api/account/signup").contentType(MediaType.APPLICATION_JSON)
+                .content(credentials)).andExpect(status().isCreated()).andReturn().getResponse().getHeader("Set-Cookie");
+        String[] cookie = setCookie.split(";", 2)[0].split("=", 2);
+        return new Cookie(cookie[0], cookie[1]);
     }
 
     private String signup(String slug, String email) {
