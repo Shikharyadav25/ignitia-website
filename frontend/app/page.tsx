@@ -1,14 +1,43 @@
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
-import { catalog, formatDay, type Edition, type Event } from "@/lib/catalog";
+import { useEffect, useState } from "react";
+import { formatDay, type Edition, type Event } from "@/lib/catalog";
 
-export const dynamic = "force-dynamic";
+async function loadProgramme<T>(path: string, signal: AbortSignal): Promise<T> {
+  const response = await fetch(`/api/${path}`, { signal });
+  if (!response.ok) throw new Error("Programme unavailable");
+  return response.json() as Promise<T>;
+}
 
-export default async function Home() {
-  const [edition, events] = await Promise.all([
-    catalog<Edition>("editions/current").catch(() => null),
-    catalog<Event[]>("events").catch(() => null),
-  ]);
+export default function Home() {
+  const [edition, setEdition] = useState<Edition>();
+  const [events, setEvents] = useState<Event[] | null>();
+  const [attempt, setAttempt] = useState(0);
+
+  useEffect(() => {
+    const request = new AbortController();
+    let active = true;
+    const timeout = window.setTimeout(() => request.abort(), 25_000);
+
+    void Promise.allSettled([
+      loadProgramme<Edition>("editions/current", request.signal),
+      loadProgramme<Event[]>("events", request.signal),
+    ]).then(([editionResult, eventsResult]) => {
+      window.clearTimeout(timeout);
+      if (!active) return;
+      if (editionResult.status === "fulfilled") setEdition(editionResult.value);
+      setEvents(eventsResult.status === "fulfilled" ? eventsResult.value : null);
+    });
+
+    return () => {
+      active = false;
+      window.clearTimeout(timeout);
+      request.abort();
+    };
+  }, [attempt]);
+
   const featured = events?.filter(event => event.featured).slice(0, 3) ?? [];
   return (
     <>
@@ -28,7 +57,17 @@ export default async function Home() {
         <h2 id="programme-heading">Programme</h2>
         {featured.length > 0 ? <ul className="index-list">{featured.map(event => (
           <li key={event.slug}><Link href={`/events/${event.slug}`}>{event.title}</Link></li>
-        ))}</ul> : <p>{events ? "Festival dates, event listings and registration details are pending announcement." : "The programme is temporarily unavailable."}</p>}
+        ))}</ul> : <div role="status">
+          {events === undefined ? <p>Loading the programme…</p> : events === null ? (
+            <>
+              <p>The programme is temporarily unavailable.</p>
+              <button className="button secondary" onClick={() => {
+                setEvents(undefined);
+                setAttempt(attempt + 1);
+              }}>Try again</button>
+            </>
+          ) : <p>Festival dates, event listings and registration details are pending announcement.</p>}
+        </div>}
       </section>
     </>
   );
