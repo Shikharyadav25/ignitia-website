@@ -1,13 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { readBookingService } from "@/lib/booking-service";
 import type { Booking } from "@/lib/booking";
 import { formatFee } from "@/lib/catalog";
 
 export default function AccountPage() {
-  const router = useRouter();
+  const [username, setUsername] = useState("");
+  const [attempt, setAttempt] = useState(0);
   const [bookings, setBookings] = useState<Booking[]>();
   const [message, setMessage] = useState("");
   const [signedOut, setSignedOut] = useState(false);
@@ -15,17 +16,26 @@ export default function AccountPage() {
 
   useEffect(() => {
     const request = new AbortController();
-    const timeout = window.setTimeout(() => request.abort("timeout"), 45_000);
-    fetch("/api/account/bookings", { cache: "no-store", signal: request.signal }).then(async response => {
-      if (request.signal.aborted) return;
-      if (response.status === 401) return setSignedOut(true);
-      if (!response.ok) throw new Error();
-      setBookings(await response.json() as Booking[]);
-    }).catch(() => {
-      if (!request.signal.aborted || request.signal.reason === "timeout") setMessage("Your bookings could not load. Refresh to try again.");
-    }).finally(() => window.clearTimeout(timeout));
-    return () => { window.clearTimeout(timeout); request.abort(); };
-  }, []);
+    async function loadAccount() {
+      try {
+        const account = await readBookingService("account", request.signal);
+        if (account.status === 401) return setSignedOut(true);
+        if (!account.ok) throw new Error("Your account could not load.");
+        const profile = await account.json() as { username: string };
+        const response = await readBookingService("account/bookings", request.signal);
+        if (response.status === 401) return setSignedOut(true);
+        if (!response.ok) throw new Error("Your bookings could not load.");
+        const nextBookings = await response.json() as Booking[];
+        if (request.signal.aborted) return;
+        setUsername(profile.username);
+        setBookings(nextBookings);
+      } catch (failure) {
+        if (!request.signal.aborted) setMessage(failure instanceof Error ? failure.message : "Your bookings could not load.");
+      }
+    }
+    void loadAccount();
+    return () => request.abort();
+  }, [attempt]);
 
   async function logout() {
     setBusy(true);
@@ -34,7 +44,7 @@ export default function AccountPage() {
         method: "POST", headers: { "X-Ignitia-Request": "1" }, signal: AbortSignal.timeout(15_000),
       });
       if (!response.ok) throw new Error();
-      router.replace("/login");
+      window.location.replace("/login");
     } catch {
       setMessage("We could not sign you out. Try again.");
       setBusy(false);
@@ -47,8 +57,13 @@ export default function AccountPage() {
       {signedOut && <Link className="button" href="/login">Log in</Link>}
       {!bookings && !signedOut && !message && <p role="status">Loading your bookings…</p>}
       {message && <p className="form-error" role="alert">{message}</p>}
+      {message && !bookings && <button className="button secondary" onClick={() => {
+        setMessage("");
+        setAttempt(value => value + 1);
+      }}>Try again</button>}
       {bookings && (
         <>
+          <p>Signed in as <strong>{username}</strong></p>
           {bookings.length ? <ul className="index-list">{bookings.map(booking => (
             <li key={booking.token}>
               <Link href={`/booking/${booking.token}`}>{booking.eventTitle}</Link>

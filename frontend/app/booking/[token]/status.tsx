@@ -71,7 +71,7 @@ export default function BookingStatus({ token }: { token: string }) {
       if (!checkout) throw new Error("Checkout is temporarily unavailable. Keep your booking link and try again later.");
       new Razorpay({
         key: checkout.keyId, order_id: checkout.orderId, amount: checkout.amountPaise, currency: checkout.currency,
-        name: checkout.merchantName, description: checkout.description,
+        name: checkout.merchantName.toUpperCase(), description: checkout.description,
         modal: { ondismiss: () => { setBusy(false); setPolling(true); } },
         handler: async payment => {
           try {

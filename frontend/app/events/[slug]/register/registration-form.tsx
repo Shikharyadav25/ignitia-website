@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { bookingRequest } from "@/lib/booking";
+import { readBookingService } from "@/lib/booking-service";
 
 export default function RegistrationForm({ slug, demo }: { slug: string; demo: boolean }) {
   const router = useRouter();
@@ -14,9 +15,7 @@ export default function RegistrationForm({ slug, demo }: { slug: string; demo: b
 
   useEffect(() => {
     const request = new AbortController();
-    fetch("/api/account", {
-      cache: "no-store", signal: AbortSignal.any([request.signal, AbortSignal.timeout(45_000)]),
-    }).then(response => {
+    readBookingService("account", request.signal).then(response => {
       if (request.signal.aborted) return;
       setAccount(response.ok ? "active" : response.status === 401 ? "signed-out" : "unavailable");
     }).catch(() => {

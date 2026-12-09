@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { formatEditionDates, type Edition, type Event } from "@/lib/catalog";
 import { archiveUrl, festivalPhotos } from "@/lib/festival-photos";
 import EventCard from "./events/event-card";
+import HeroPortrait from "./hero-portrait";
 
 async function loadProgramme<T>(path: string, signal: AbortSignal): Promise<T> {
   const response = await fetch(`/api/${path}`, { signal });
@@ -92,12 +93,10 @@ export default function Home() {
     <div className="landing" ref={landing}>
       <section className="festival-hero" aria-labelledby="festival-title">
         <div className="hero-stage" ref={hero}>
-          <div className="hero-media">
-            <Image src={festivalPhotos.hero.src} alt={festivalPhotos.hero.alt} fill preload sizes="(max-width: 760px) 100vw, 64vw" />
-          </div>
+          <HeroPortrait src={festivalPhotos.hero.src} alt={festivalPhotos.hero.alt} />
           <div className="hero-copy">
             <p className="imprint">PSIT Kanpur <span aria-hidden="true">/</span> Tech &amp; culture festival</p>
-            <h1 id="festival-title"><span>Ignitia</span></h1>
+            <h1 id="festival-title"><span>IGNITIA</span></h1>
             <p className="hero-lede">Coding challenges, hands-on workshops and live performances on the PSIT campus.</p>
             <dl className="hero-facts">
               <div><dt>When</dt><dd>{edition ? formatEditionDates(edition.startsAt, edition.endsAt) : "See the programme"}</dd></div>

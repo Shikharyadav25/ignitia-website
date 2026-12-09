@@ -22,7 +22,7 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
         </div>
         <figure>
           <div className="detail-photo"><Image src={photo.src} alt={photo.alt} fill sizes="(max-width: 760px) 94vw, 54vw" /></div>
-          <figcaption>From the PSIT event archive</figcaption>
+          <figcaption>Sample event image</figcaption>
         </figure>
       </div>
       <div className="event-detail-body">

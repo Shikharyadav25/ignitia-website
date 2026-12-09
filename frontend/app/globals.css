@@ -83,47 +83,52 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px s
   --trim: #f0e9da;
 }
 .festival-hero {
+  --poster: #f0e6d2;
+  --poster-ink: #21191c;
+  --poster-accent: #f8b857;
   position: relative;
   isolation: isolate;
-  margin-top: 14px;
   overflow: hidden;
-  background: var(--night);
-  color: var(--paper);
+  margin-top: 14px;
+  border: 1px solid #b8a889;
+  background: var(--poster);
+  color: var(--poster-ink);
 }
 .hero-stage {
   --hero-progress: 0;
   position: relative;
   display: grid;
   align-items: center;
-  min-height: clamp(478px, 53vw, 660px);
+  min-height: clamp(510px, 54vw, 668px);
 }
 .hero-media {
   position: absolute;
-  inset: 0 0 0 33%;
+  inset: 0 0 0 48%;
   overflow: hidden;
-  clip-path: polygon(15% 0, 100% 0, 100% 100%, 0 100%);
-  background: #302641;
+  background: #231924;
 }
-.hero-media img { object-fit: cover; object-position: 59% center; }
+.hero-media img { object-fit: cover; object-position: 48% 38%; }
+.hero-canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; pointer-events: none; }
+.hero-canvas[data-rendered] { opacity: 1; }
 .hero-media::after {
   position: absolute;
   inset: 0;
   content: "";
-  background: linear-gradient(90deg, #11192c 0%, rgb(17 25 44 / .18) 46%, transparent 72%),
-    linear-gradient(0deg, rgb(17 25 44 / .63), transparent 32%);
+  pointer-events: none;
+  background: linear-gradient(0deg, rgb(20 14 19 / .7), transparent 28%);
 }
 .hero-copy {
   position: relative;
-  padding: clamp(28px, 5.5vw, 74px);
-  max-width: 54%;
+  padding: clamp(27px, 5vw, 70px);
+  max-width: 53%;
 }
-.hero-copy .imprint { color: var(--amber); gap: 8px; }
-.hero-copy .imprint::before { width: 17px; background: var(--amber); flex-shrink: 0; }
+.hero-copy .imprint { color: #793b22; gap: 8px; }
+.hero-copy .imprint::before { width: 17px; background: #ad572b; flex-shrink: 0; }
 .hero-copy h1 {
-  font-size: clamp(76px, 13vw, 177px);
-  line-height: .83;
-  margin-block: 25px 20px;
-  letter-spacing: -.075em;
+  margin-block: 12px 14px;
+  font: 800 clamp(104px, 15vw, 207px)/.79 var(--display), Impact, sans-serif;
+  text-transform: uppercase;
+  letter-spacing: -.047em;
 }
 .hero-copy h1 span { display: inline-block; transform-origin: left center; }
 .hero-lede { font-size: clamp(16px, 1.8vw, 21px); max-width: 32ch; line-height: 1.45; }
@@ -131,19 +136,19 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px s
   display: flex;
   flex-wrap: wrap;
   gap: 12px 23px;
-  border-top: 1px solid rgb(247 243 234 / .35);
+  border-top: 1px solid #b8a889;
   padding-top: 13px;
   margin-top: 22px;
   max-width: 365px;
 }
-.hero-facts dt { font: 400 11px/1.5 var(--metadata); text-transform: uppercase; color: var(--amber); }
+.hero-facts dt { font: 400 11px/1.5 var(--metadata); text-transform: uppercase; color: #793b22; }
 .hero-facts dd { font-weight: 600; }
-.hero-note { margin-top: 12px; color: #e4daca; font-size: 14px; max-width: 34ch; }
+.hero-note { margin-top: 12px; color: #594847; font-size: 14px; max-width: 34ch; }
 .hero-actions, .visitor-actions { display: flex; align-items: center; gap: 8px 18px; flex-wrap: wrap; margin-top: 24px; }
 .hero-actions .button { margin-top: 0; white-space: nowrap; }
-.hero-primary { background: var(--amber); color: var(--night); font-weight: 700; padding-inline: 14px; gap: 10px; }
+.hero-primary { background: var(--poster-ink); color: #fff3de; font-weight: 700; padding-inline: 14px; gap: 10px; }
 .hero-secondary { display: inline-flex; gap: 9px; align-items: center; min-height: 44px; text-decoration: underline; white-space: nowrap; }
-.hero-actions a:focus-visible { outline-color: var(--amber); }
+.hero-actions a:focus-visible { outline-color: #793b22; }
 .hero-wordmark {
   position: absolute;
   top: clamp(14px, 3vw, 35px);
@@ -158,21 +163,18 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px s
   right: 14px;
   bottom: 12px;
   padding: 3px 7px;
-  background: var(--night);
+  background: var(--poster-ink);
+  color: var(--paper);
   font: 400 11px/1.4 var(--metadata);
 }
 .opening-curtain { position: absolute; inset: 0; pointer-events: none; display: none; }
 @media (prefers-reduced-motion: no-preference) {
   .opening-curtain { display: block; animation: curtain-finish .9s linear forwards; }
-  .opening-curtain span { position: absolute; inset: 0; background: #101726; animation: curtain-open .84s cubic-bezier(.76, 0, .24, 1) both; }
+  .opening-curtain span { position: absolute; inset: 0; background: var(--poster-ink); animation: curtain-open .84s cubic-bezier(.76, 0, .24, 1) both; }
   .opening-curtain span:first-child { clip-path: polygon(0 0, 62% 0, 43% 100%, 0 100%); --slide-away: -70%; }
-  .opening-curtain span:last-child { clip-path: polygon(62% 0, 100% 0, 100% 100%, 43% 100%); --slide-away: 61%; background: #c48530; }
+  .opening-curtain span:last-child { clip-path: polygon(62% 0, 100% 0, 100% 100%, 43% 100%); --slide-away: 61%; background: var(--poster-accent); }
   .festival-hero:focus-within .opening-curtain { display: none; }
   .hero-media { animation: stage-in .88s cubic-bezier(.22, 1, .36, 1) both; }
-  .hero-media img {
-    transform: scale(calc(1.02 + var(--hero-progress) * .23)) translateX(calc(var(--hero-progress) * -2%));
-    transform-origin: 65% 54%;
-  }
   .hero-copy h1 {
     transform: scale(calc(1 + var(--hero-progress) * .1));
     transform-origin: left center;
@@ -261,13 +263,13 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px s
 
 @media (max-width: 940px) {
   .festival-events { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .hero-copy { max-width: 62%; }
+  .hero-copy { max-width: 55%; }
 }
 @media (max-width: 760px) {
   .hero-stage { min-height: 0; display: flex; flex-direction: column; align-items: stretch; }
   .hero-copy { max-width: none; padding: 30px 22px 25px; }
-  .hero-copy h1 { font-size: clamp(74px, 17vw, 128px); letter-spacing: -.06em; }
-  .hero-media { position: relative; inset: auto; order: 1; aspect-ratio: 1.58; clip-path: none; }
+  .hero-copy h1 { font-size: clamp(88px, 18.5vw, 143px); letter-spacing: -.035em; }
+  .hero-media { position: relative; inset: auto; order: 1; aspect-ratio: 1.32; clip-path: none; }
   .hero-media::after { background: linear-gradient(0deg, rgb(17 25 44 / .55), transparent 30%); }
   .hero-wordmark { top: auto; bottom: 38px; right: 11px; width: 91px; padding: 5px 7px; }
   .festival-story, .visitor-section, .event-detail-intro, .event-detail-body { grid-template-columns: 1fr; }

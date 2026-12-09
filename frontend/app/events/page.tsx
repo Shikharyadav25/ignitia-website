@@ -12,7 +12,7 @@ export default async function Events({ searchParams }: { searchParams: Promise<{
     <section className="inner event-directory">
       <div className="directory-heading">
         <div>
-          <p className="imprint">Ignitia programme</p>
+          <p className="imprint">IGNITIA programme</p>
           <h1>Events</h1>
           <p>Explore challenges, workshops and performances. Check the time, venue and fee before you book.</p>
         </div>
@@ -27,7 +27,7 @@ export default async function Events({ searchParams }: { searchParams: Promise<{
           <h2 id="directory-results">{selected ? formatCategory(selected) : "All events"}</h2>
           {events?.length ? <p className="small">{events.length} {events.length === 1 ? "event" : "events"}</p> : null}
         </div>
-        {events?.some(event => event.demo) && <p className="event-preview-note">Demo programme. Event details and fees are illustrative. Photos are from past PSIT events.</p>}
+        {events?.some(event => event.demo) && <p className="event-preview-note">Demo programme. Event details and fees are illustrative. Photos are illustrative.</p>}
         {events?.length ? <ul className="festival-events">{events.map(event => <EventCard key={event.slug} event={event} />)}</ul> :
           <div className="empty-events">
             <p>{selected ? "No events in this category have been published." : "The festival programme has yet to be announced."}</p>

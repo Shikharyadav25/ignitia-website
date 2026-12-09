@@ -1,26 +1,27 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { IBM_Plex_Mono, Instrument_Sans, Newsreader } from "next/font/google";
+import { Barlow_Condensed, IBM_Plex_Mono, Instrument_Sans, Newsreader } from "next/font/google";
 import "./globals.css";
 
 const heading = Newsreader({ subsets: ["latin"], variable: "--heading", style: ["normal", "italic"] });
 const body = Instrument_Sans({ subsets: ["latin"], variable: "--body" });
+const display = Barlow_Condensed({ subsets: ["latin"], weight: "800", variable: "--display" });
 const mono = IBM_Plex_Mono({ subsets: ["latin"], weight: "400", variable: "--mono" });
 
 export const metadata: Metadata = {
-  title: { default: "Ignitia | PSIT festival guide", template: "%s | Ignitia" },
-  description: "Programme, visitor information and past editions of Ignitia at PSIT, Kanpur.",
+  title: { default: "IGNITIA | PSIT festival guide", template: "%s | IGNITIA" },
+  description: "Programme, visitor information and past editions of IGNITIA at PSIT, Kanpur.",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={`${heading.variable} ${body.variable} ${mono.variable}`}>
+    <html lang="en" className={`${heading.variable} ${body.variable} ${mono.variable} ${display.variable}`}>
       <body>
         <div className="sheet">
           <a className="skip" href="#main">Skip to content</a>
           <header>
-            <Link className="brand" href="/" aria-label="Ignitia home">Ignitia</Link>
+            <Link className="brand" href="/" aria-label="IGNITIA home">IGNITIA</Link>
             <nav aria-label="Main navigation">
               <Link href="/events">Events</Link>
               <Link href="/schedule">Schedule</Link>

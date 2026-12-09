@@ -1,32 +1,36 @@
 export const archiveUrl = "https://psitche.ac.in/AnnualEvents.php?title=ignitia&c=88";
 
-const photos = {
-  stage: { src: "/festival/stage.webp", alt: "Performers under amber and purple stage lights at Ignitia" },
-  crowd: { src: "/festival/campus.webp", alt: "A crowd at an outdoor Ignitia performance" },
-  code: { src: "/festival/code.webp", alt: "Students working at laptops during PSIT’s internal hackathon" },
-  design: { src: "/festival/design.webp", alt: "Participants discussing a project during PSIT’s internal hackathon" },
-  mic: { src: "/festival/mic.webp", alt: "A singer holding a microphone on the Ignitia stage" },
-  music: { src: "/festival/music.webp", alt: "A guitarist performing at Ignitia" },
-};
-
 export const festivalPhotos = {
-  hero: photos.stage,
-  campus: photos.crowd,
+  hero: { src: "/festival/portrait.webp", alt: "A singer in red at a past IGNITIA performance" },
+  campus: { src: "/festival/campus.webp", alt: "A crowd at an outdoor IGNITIA performance" },
   spotlight: "/festival/spotlight.webp",
 };
 
+const photos = {
+  code: { src: "/festival/demo-code.webp", alt: "Illustration of students working at a laptop" },
+  design: { src: "/festival/demo-design.webp", alt: "Illustration of interface sketches and sticky notes on a table" },
+  mic: { src: "/festival/demo-mic.webp", alt: "Illustration of a microphone in an amber spotlight" },
+  music: { src: "/festival/demo-music.webp", alt: "Illustration of an acoustic guitarist on a small stage" },
+  circuit: { src: "/festival/demo-circuit.webp", alt: "Illustration of a breadboard, wires and electronics tools" },
+  stagecraft: { src: "/festival/demo-stagecraft.webp", alt: "Illustration of a technician adjusting a mixing console" },
+};
+type Photo = typeof photos.code;
+
+const bySlug: Partial<Record<string, Photo>> = {
+  "code-relay": photos.code,
+  "design-sprint": photos.design,
+  "open-mic": photos.mic,
+  "acoustic-afternoon": photos.music,
+  "circuit-lab": photos.circuit,
+  "stagecraft-workshop": photos.stagecraft,
+};
+const byCategory: Partial<Record<string, Photo>> = {
+  TECHNICAL: photos.code,
+  WORKSHOP: photos.design,
+  LITERARY: photos.mic,
+  CULTURAL: photos.music,
+};
+
 export function eventPhoto(slug: string, category: string) {
-  const events: Record<string, typeof photos.stage> = {
-    "code-relay": photos.code,
-    "design-sprint": photos.design,
-    "open-mic": photos.mic,
-    "acoustic-afternoon": photos.music,
-  };
-  const categories: Record<string, typeof photos.stage> = {
-    TECHNICAL: photos.code,
-    WORKSHOP: photos.design,
-    LITERARY: photos.mic,
-    CULTURAL: photos.music,
-  };
-  return events[slug] ?? categories[category] ?? photos.crowd;
+  return bySlug[slug] ?? byCategory[category] ?? photos.mic;
 }
