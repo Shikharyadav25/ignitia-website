@@ -14,7 +14,7 @@ export const metadata: Metadata = {
   description: "Programme, visitor information and past editions of IGNITIA at PSIT, Kanpur.",
 };
 
-export const viewport: Viewport = { themeColor: "#30263f", colorScheme: "dark" };
+export const viewport: Viewport = { themeColor: "#131216", colorScheme: "dark" };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
