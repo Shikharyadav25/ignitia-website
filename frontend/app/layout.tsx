@@ -1,4 +1,4 @@
-import type { Metadata, Viewport } from "next";
+import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { Barlow_Condensed, IBM_Plex_Mono, Instrument_Sans, Newsreader } from "next/font/google";
@@ -13,8 +13,6 @@ export const metadata: Metadata = {
   title: { default: "IGNITIA | PSIT festival guide", template: "%s | IGNITIA" },
   description: "Programme, visitor information and past editions of IGNITIA at PSIT, Kanpur.",
 };
-
-export const viewport: Viewport = { themeColor: "#131216", colorScheme: "dark" };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (

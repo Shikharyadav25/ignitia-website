@@ -11,9 +11,21 @@ The printed festival programme informs the typography, colours and schedule layo
 - Numerals in times and fees are tabular.
 - Do not use Inter, Roboto, Poppins, Montserrat, Space Grotesk, or techno fonts. Do not fall back to the browser default look: every family has a proper fallback stack.
 
-### Colour palette
+### Color tokens (CSS variables on `:root`, mapped into the Tailwind theme)
 
-Charcoal backgrounds pair with warm white text across the site. The hero has a muted plum gradient beside the stage photograph. Event cards, booking panels, the archive and the visitor section share one charcoal surface. Dusty lavender identifies links, labels and keyboard focus.
+| Token | Value | Use |
+| --- | --- | --- |
+| paper | #F7F3EA | Page background |
+| paper-deep | #EEE7D7 | Alternate bands, placeholders |
+| ink | #151F3A | Text, primary buttons, rules of emphasis |
+| ink-soft | #4B5266 | Secondary text |
+| rule | #D8CFBA | Hairlines (1px) |
+| saffron | #D98324 | Marks, underlines, small fills. Never body text on paper |
+| saffron-deep | #9A5509 | Accent text on paper (passes 4.5:1) |
+| success | #2F6B4F | Confirmed |
+| danger | #A3392B | Errors |
+
+The application uses a light paper theme. The landing hero pairs a warm paper surface with a festival portrait and a dark scrim around the image caption.
 
 ### Layout and components
 
@@ -21,7 +33,7 @@ Charcoal backgrounds pair with warm white text across the site. The hero has a m
 - Dividers are 1px `rule` hairlines. No box-shadows. Corner radius 2px on buttons and inputs, none on images.
 - Event listings pair an illustrative photo with the title, summary, time, venue, fee and registration action. The schedule stays in index rows.
 - Status is text with a small square marker, not a pill. Never convey status by color alone.
-- Primary buttons use warm white with charcoal text. Secondary buttons use a warm white outline. Both are at least 44px high. Links are underlined (1px, offset 3px). Focus uses a 2px lavender outline with 2px offset.
+- Buttons: primary is solid ink with paper text; secondary is a 1px ink outline; both 44px minimum height. Links are underlined (1px, offset 3px). Focus ring: 2px ink outline with 2px offset.
 - Forms: label above the field, hairline border, help and error text below, error in danger with an icon-free text message.
 - The landing page uses a short opening curtain, headline scaling, a Three.js portrait aperture responding to mouse movement and scroll, an angled reveal between stage and audience photos, and below-the-fold reveals. Keep the content accessible by keyboard and show the final layout immediately when reduced motion is enabled.
 

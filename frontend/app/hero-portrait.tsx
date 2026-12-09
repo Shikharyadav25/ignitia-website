@@ -24,13 +24,13 @@ const fragmentShader = `
     vec2 sampled = vec2(.5) + (photoUv - vec2(.5)) * crop / (1.0 + progress * .18);
     vec3 original = texture2D(photograph, sampled).rgb;
     float light = dot(original, vec3(.2126, .7152, .0722));
-    vec3 toned = mix(light * vec3(1.18, .83, 1.12), original, .48);
+    vec3 neutral = light * vec3(1.08, 1.0, .91);
     vec2 offset = (photoUv - aperture) * vec2(aspect, 1.0);
     float radius = (.28 + progress * .59) * opening;
     float edge = length(offset);
     float inside = 1.0 - smoothstep(radius - .006, radius + .006, edge);
     float rim = (1.0 - smoothstep(.001, .004, abs(edge - radius))) * opening * (1.0 - progress);
-    gl_FragColor = vec4(mix(mix(toned, original, inside), vec3(.87, .56, .22), rim * .72), 1.0);
+    gl_FragColor = vec4(mix(mix(neutral, original, inside), vec3(.87, .56, .22), rim * .72), 1.0);
     #include <colorspace_fragment>
   }
 `;
