@@ -108,7 +108,7 @@ export default function Home() {
               <Link className="hero-secondary" href="/schedule">View schedule <span aria-hidden="true">→</span></Link>
             </div>
           </div>
-          <Image className="hero-wordmark" src="/ignitia-logo.png" width={715} height={279} alt="" unoptimized />
+          <Image className="hero-wordmark" src="/ignitia-wordmark.png" width={510} height={199} alt="" unoptimized />
           <p className="hero-credit">PSIT festival archive</p>
         </div>
         <div className="opening-curtain" aria-hidden="true"><span /><span /></div>
@@ -128,9 +128,8 @@ export default function Home() {
 
       <section className="festival-section festival-story" aria-labelledby="festival-story-title">
         <div className="story-copy" data-reveal>
-          <p className="imprint">Past editions</p>
           <h2 id="festival-story-title">Around campus</h2>
-          <p>See the stages, student showcases and performances from past editions at PSIT.</p>
+          <p>See stage performances and student showcases from IGNITIA at PSIT.</p>
           <Link className="text-action" href={archiveUrl}>Browse the photo archive <span aria-hidden="true">↗</span></Link>
         </div>
         <figure className="motion-scene" ref={scene}>
@@ -140,18 +139,14 @@ export default function Home() {
               <Image src={festivalPhotos.spotlight} alt="" fill sizes="(max-width: 760px) 94vw, 720px" />
             </div>
           </div>
-          <figcaption>Stage and audience from the PSIT festival archive</figcaption>
         </figure>
       </section>
 
       <section className="festival-section visitor-section" data-reveal aria-labelledby="visit-title">
         <h2 id="visit-title">Plan your visit</h2>
-        <div>
-          <p>Check session times and venues before you head to campus. Sign in to see your bookings.</p>
-          <div className="visitor-actions">
-            <Link className="text-action" href="/schedule">View full schedule <span aria-hidden="true">↗</span></Link>
-            <Link className="text-action" href="/account">My bookings <span aria-hidden="true">↗</span></Link>
-          </div>
+        <div className="visitor-actions">
+          <Link className="text-action" href="/schedule">View full schedule <span aria-hidden="true">↗</span></Link>
+          <Link className="text-action" href="/account">My bookings <span aria-hidden="true">↗</span></Link>
         </div>
       </section>
     </div>

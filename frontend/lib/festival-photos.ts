@@ -7,8 +7,8 @@ export const festivalPhotos = {
 };
 
 const photos = {
-  code: { src: "/festival/demo-code.webp", alt: "Illustration of students working at a laptop" },
-  design: { src: "/festival/demo-design.webp", alt: "Illustration of interface sketches and sticky notes on a table" },
+  code: { src: "/festival/code-relay.webp", alt: "Sample photo of two students pair programming in a computer lab" },
+  design: { src: "/festival/design-sprint.webp", alt: "Sample photo of students discussing interface sketches on a workshop board" },
   mic: { src: "/festival/demo-mic.webp", alt: "Illustration of a microphone in an amber spotlight" },
   music: { src: "/festival/demo-music.webp", alt: "Illustration of an acoustic guitarist on a small stage" },
   circuit: { src: "/festival/demo-circuit.webp", alt: "Illustration of a breadboard, wires and electronics tools" },
