@@ -1,7 +1,7 @@
 export const archiveUrl = "https://psitche.ac.in/AnnualEvents.php?title=ignitia&c=88";
 
 export const festivalPhotos = {
-  hero: { src: "/festival/portrait.webp", alt: "A singer in red at a past IGNITIA performance" },
+  hero: { src: "/festival/stage.webp", alt: "Performers under amber and purple stage lights at IGNITIA" },
   campus: { src: "/festival/campus.webp", alt: "A crowd at an outdoor IGNITIA performance" },
   spotlight: "/festival/spotlight.webp",
 };
