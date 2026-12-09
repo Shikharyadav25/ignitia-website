@@ -1,6 +1,7 @@
 @import "tailwindcss";
 
 :root {
+  --page: #eee5fb;
   --paper: #fff9f1;
   --ink: #251638;
   --soft: #55485f;
@@ -12,7 +13,14 @@
   --sans: var(--body), Arial, sans-serif;
   --metadata: var(--mono), monospace;
 }
-body { background: var(--paper); color: var(--ink); font: 1rem/1.6 var(--sans); }
+body {
+  min-height: 100vh;
+  background: radial-gradient(ellipse at 0 0, #f7d6eb, transparent 44rem),
+    radial-gradient(ellipse at 100% 34rem, #fbded2, transparent 50rem),
+    var(--page);
+  color: var(--ink);
+  font: 1rem/1.6 var(--sans);
+}
 .sheet { width: min(100% - 40px, 1180px); margin-inline: auto; }
 header, nav, .brand { display: flex; align-items: center; justify-content: space-between; }
 header {
