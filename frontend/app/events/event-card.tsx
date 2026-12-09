@@ -7,7 +7,7 @@ export default function EventCard({ event }: { event: Event }) {
   const photo = eventPhoto(event.slug, event.category);
   const href = `/events/${event.slug}`;
   return (
-    <li className="festival-event" data-category={event.category}>
+    <li className="festival-event">
       <article>
         <div className="event-photo">
           <Image src={photo.src} alt={photo.alt} fill sizes="(max-width: 600px) 94vw, (max-width: 920px) 46vw, 370px" />

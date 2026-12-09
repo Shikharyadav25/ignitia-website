@@ -13,7 +13,7 @@ The printed festival programme informs the typography, colours and schedule layo
 
 ### Colour palette
 
-A pale lavender page background picks up rose and peach at the edges. Cream (`#FFF9F1`) is used for form fields and light button text. Plum (`#251638`) is the text colour, and purple (`#622584`) marks primary actions. The opening hero uses a peach, rose and lavender gradient beside the stage photograph. Lavender and mint tint the archive and visitor sections. Event categories have distinct light surfaces and dark labels, with the category written out on each card.
+A soft lavender gradient runs across the site. The hero deepens it with rose and orchid, and plum text stays consistent across the pages. Event cards, booking panels, the archive and the visitor section all use the same light lavender surface. Category labels and actions use the same purple, with the category written out on each card.
 
 ### Layout and components
 
