@@ -15,22 +15,13 @@ const vertexShader = `
 const fragmentShader = `
   uniform sampler2D photograph;
   uniform vec2 crop;
-  uniform vec2 aperture;
-  uniform float aspect;
   uniform float progress;
-  uniform float opening;
   varying vec2 photoUv;
   void main() {
-    vec2 sampled = vec2(.5) + (photoUv - vec2(.5)) * crop / (1.0 + progress * .18);
-    vec3 original = texture2D(photograph, sampled).rgb;
-    float light = dot(original, vec3(.2126, .7152, .0722));
-    vec3 neutral = light * vec3(1.08, 1.0, .91);
-    vec2 offset = (photoUv - aperture) * vec2(aspect, 1.0);
-    float radius = (.28 + progress * .59) * opening;
-    float edge = length(offset);
-    float inside = 1.0 - smoothstep(radius - .006, radius + .006, edge);
-    float rim = (1.0 - smoothstep(.001, .004, abs(edge - radius))) * opening * (1.0 - progress);
-    gl_FragColor = vec4(mix(mix(neutral, original, inside), vec3(.87, .56, .22), rim * .72), 1.0);
+    float travel = smoothstep(0.0, 1.0, progress);
+    vec2 center = vec2(.5, mix(.55, .47, travel));
+    vec2 sampled = center + (photoUv - vec2(.5)) * crop * mix(.80, .93, travel);
+    gl_FragColor = vec4(texture2D(photograph, sampled).rgb, 1.0);
     #include <colorspace_fragment>
   }
 `;
@@ -40,11 +31,6 @@ export default function HeroPortrait({ src, alt }: { src: string; alt: string })
   const canvas = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
-    const host = media.current;
-    const output = canvas.current;
-    if (!host || !output) return;
-    const stage = host.closest(".hero-stage");
-    if (!stage) return;
     const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
     let dispose: (() => void) | undefined;
     let generation = 0;
@@ -53,7 +39,9 @@ export default function HeroPortrait({ src, alt }: { src: string; alt: string })
       dispose?.();
       dispose = undefined;
       const revision = ++generation;
-      if (preference.matches || !host || !output || !stage) return;
+      const host = media.current;
+      const output = canvas.current;
+      if (preference.matches || !host || !output) return;
 
       try {
         const {
@@ -65,15 +53,10 @@ export default function HeroPortrait({ src, alt }: { src: string; alt: string })
         const scene = new Scene();
         const camera = new OrthographicCamera(-1, 1, 1, -1, 0, 1);
         const geometry = new PlaneGeometry(2, 2);
-        const resting = new Vector2(.52, .55);
-        const pointer = resting.clone();
         const uniforms = {
           photograph: { value: null as Texture | null },
           crop: { value: new Vector2(1, 1) },
-          aperture: { value: resting.clone() },
-          aspect: { value: 1 },
           progress: { value: 0 },
-          opening: { value: 0 },
         };
         const material = new ShaderMaterial({ vertexShader, fragmentShader, uniforms, depthTest: false });
         const plane = new Mesh(geometry, material);
@@ -83,31 +66,25 @@ export default function HeroPortrait({ src, alt }: { src: string; alt: string })
         let frame = 0;
         let hasContext = true;
         let progress = 0;
-        let startTime = 0;
         let priorTime = 0;
 
         function draw(time: number) {
           frame = 0;
           if (revision !== generation) return;
-          if (!startTime) startTime = time;
           const seconds = Math.min(.05, (time - (priorTime || time - 16)) / 1000);
           priorTime = time;
-          uniforms.aperture.value.lerp(pointer, 1 - Math.exp(-13 * seconds));
           uniforms.progress.value = MathUtils.damp(uniforms.progress.value, progress, 12, seconds);
-          uniforms.opening.value = MathUtils.smoothstep(time - startTime, 0, 850);
           renderer.render(scene, camera);
           output!.dataset.rendered = "";
-          if (uniforms.opening.value < 1 || uniforms.aperture.value.distanceToSquared(pointer) > .00001 ||
-            Math.abs(uniforms.progress.value - progress) > .001) {
-            schedule();
-          }
+          if (Math.abs(uniforms.progress.value - progress) > .001) schedule();
         }
         function schedule() {
           if (hasContext && !frame && uniforms.photograph.value) frame = window.requestAnimationFrame(draw);
         }
         function scroll() {
-          const bounds = stage!.getBoundingClientRect();
-          progress = MathUtils.clamp(-bounds.top / (bounds.height * .65), 0, 1);
+          const bounds = host!.getBoundingClientRect();
+          if (!bounds.height) return;
+          progress = MathUtils.clamp((window.innerHeight * .12 - bounds.top) / (bounds.height * .7), 0, 1);
           schedule();
         }
         function resize() {
@@ -116,21 +93,10 @@ export default function HeroPortrait({ src, alt }: { src: string; alt: string })
           if (!bounds.width || !bounds.height || !photo) return;
           const aspect = bounds.width / bounds.height;
           const photoAspect = photo.naturalWidth / photo.naturalHeight;
-          uniforms.aspect.value = aspect;
           uniforms.crop.value.set(Math.min(1, aspect / photoAspect), Math.min(1, photoAspect / aspect));
           renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
           renderer.setSize(bounds.width, bounds.height, false);
           scroll();
-        }
-        function move(event: PointerEvent) {
-          if (event.pointerType !== "mouse") return;
-          const bounds = host!.getBoundingClientRect();
-          pointer.set((event.clientX - bounds.left) / bounds.width, 1 - (event.clientY - bounds.top) / bounds.height);
-          schedule();
-        }
-        function leave() {
-          pointer.copy(resting);
-          schedule();
         }
         function contextLost() {
           hasContext = false;
@@ -144,8 +110,6 @@ export default function HeroPortrait({ src, alt }: { src: string; alt: string })
           window.cancelAnimationFrame(frame);
           observer.disconnect();
           window.removeEventListener("scroll", scroll);
-          host.removeEventListener("pointermove", move);
-          host.removeEventListener("pointerleave", leave);
           output.removeEventListener("webglcontextlost", contextLost);
           output.removeAttribute("data-rendered");
           uniforms.photograph.value?.dispose();
@@ -163,8 +127,6 @@ export default function HeroPortrait({ src, alt }: { src: string; alt: string })
         resize();
         observer.observe(host);
         window.addEventListener("scroll", scroll, { passive: true });
-        host.addEventListener("pointermove", move, { passive: true });
-        host.addEventListener("pointerleave", leave);
         output.addEventListener("webglcontextlost", contextLost);
       } catch {
         if (revision === generation) {

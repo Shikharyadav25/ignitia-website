@@ -35,7 +35,7 @@ The application uses a light paper theme. The landing hero pairs a warm paper su
 - Status is text with a small square marker, not a pill. Never convey status by color alone.
 - Buttons: primary is solid ink with paper text; secondary is a 1px ink outline; both 44px minimum height. Links are underlined (1px, offset 3px). Focus ring: 2px ink outline with 2px offset.
 - Forms: label above the field, hairline border, help and error text below, error in danger with an icon-free text message.
-- The landing page uses a short opening curtain, headline scaling, a Three.js portrait aperture responding to mouse movement and scroll, an angled reveal between stage and audience photos, and below-the-fold reveals. Keep the content accessible by keyboard and show the final layout immediately when reduced motion is enabled.
+- The landing page uses a short opening curtain, headline scaling, a full-colour Three.js photo that pulls back and drifts vertically on scroll, an angled reveal between stage and audience photos, and below-the-fold reveals. Keep the content accessible by keyboard and show the final layout immediately when reduced motion is enabled.
 
 ### Imagery and copy
 
