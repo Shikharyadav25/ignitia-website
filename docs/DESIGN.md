@@ -13,7 +13,7 @@ The printed festival programme informs the typography, colours and schedule layo
 
 ### Colour palette
 
-A soft lavender gradient runs across the site. The hero deepens it with rose and orchid, and plum text stays consistent across the pages. Event cards, booking panels, the archive and the visitor section all use the same light lavender surface. Category labels and actions use the same purple, with the category written out on each card.
+A dark plum background runs across the site. The hero adds a richer plum gradient alongside the stage photograph. Event cards, booking panels, the archive and the visitor section share a dark purple surface. Pale lavender text and orchid actions carry across the pages, with rose used for small accents.
 
 ### Layout and components
 
@@ -21,7 +21,7 @@ A soft lavender gradient runs across the site. The hero deepens it with rose and
 - Dividers are 1px `rule` hairlines. No box-shadows. Corner radius 2px on buttons and inputs, none on images.
 - Event listings pair an illustrative photo with the title, summary, time, venue, fee and registration action. The schedule stays in index rows.
 - Status is text with a small square marker, not a pill. Never convey status by color alone.
-- Buttons: primary is solid ink with paper text; secondary is a 1px ink outline; both 44px minimum height. Links are underlined (1px, offset 3px). Focus ring: 2px ink outline with 2px offset.
+- Primary buttons use orchid with dark plum text. Secondary buttons use a light lavender outline. Both are at least 44px high. Links are underlined (1px, offset 3px). Focus uses a 2px orchid outline with 2px offset.
 - Forms: label above the field, hairline border, help and error text below, error in danger with an icon-free text message.
 - The landing page uses a short opening curtain, headline scaling, a Three.js portrait aperture responding to mouse movement and scroll, an angled reveal between stage and audience photos, and below-the-fold reveals. Keep the content accessible by keyboard and show the final layout immediately when reduced motion is enabled.
 
