@@ -91,6 +91,7 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px s
   color: var(--paper);
 }
 .hero-stage {
+  --hero-progress: 0;
   position: relative;
   display: grid;
   align-items: center;
@@ -124,6 +125,7 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px s
   margin-block: 25px 20px;
   letter-spacing: -.075em;
 }
+.hero-copy h1 span { display: inline-block; transform-origin: left center; }
 .hero-lede { font-size: clamp(16px, 1.8vw, 21px); max-width: 32ch; line-height: 1.45; }
 .hero-facts {
   display: flex;
@@ -166,20 +168,41 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px s
   .opening-curtain span:first-child { clip-path: polygon(0 0, 62% 0, 43% 100%, 0 100%); --slide-away: -70%; }
   .opening-curtain span:last-child { clip-path: polygon(62% 0, 100% 0, 100% 100%, 43% 100%); --slide-away: 61%; background: #c48530; }
   .festival-hero:focus-within .opening-curtain { display: none; }
-  .hero-media img { animation: stage-in .88s cubic-bezier(.22, 1, .36, 1) both; }
+  .hero-media { animation: stage-in .88s cubic-bezier(.22, 1, .36, 1) both; }
+  .hero-media img {
+    transform: scale(calc(1.02 + var(--hero-progress) * .23)) translateX(calc(var(--hero-progress) * -2%));
+    transform-origin: 65% 54%;
+  }
+  .hero-copy h1 {
+    transform: scale(calc(1 + var(--hero-progress) * .1));
+    transform-origin: left center;
+  }
+  .hero-copy h1 span { animation: headline-in .88s cubic-bezier(.22, 1, .36, 1) both; }
+  .festival-hero:focus-within .hero-copy h1 span { animation: none; }
   [data-reveal] { transition: opacity .35s ease-out, transform .6s cubic-bezier(.22, 1, .36, 1); }
   [data-pending]:not(:focus-within) { opacity: 0; transform: translateY(22px); }
   .scene-picture {
     clip-path: polygon(calc(20% - var(--scene-progress) * 20%) 0, 100% 0, calc(88% + var(--scene-progress) * 12%) 100%, 0 100%);
   }
-  .scene-picture img { transform: scale(calc(1.09 - var(--scene-progress) * .09)) translateY(calc((.5 - var(--scene-progress)) * 22px)); }
+  .scene-picture > img {
+    transform: scale(calc(1.1 + var(--scene-progress) * .13)) translateY(calc((.46 - var(--scene-progress)) * 25px));
+  }
+  .scene-spotlight {
+    clip-path: polygon(0 0, calc(100% - var(--scene-progress) * 120%) 0,
+      calc(121% - var(--scene-progress) * 150%) 100%, 0 100%);
+  }
+  .scene-spotlight img { transform: scale(calc(1.08 + var(--scene-progress) * .14)); }
 }
 @keyframes curtain-open {
   0%, 13% { transform: translateX(0); }
   100% { transform: translateX(var(--slide-away)); }
 }
 @keyframes curtain-finish { to { visibility: hidden; } }
-@keyframes stage-in { from { transform: scale(1.09); } to { transform: scale(1); } }
+@keyframes stage-in { from { transform: scale(1.08); } to { transform: scale(1); } }
+@keyframes headline-in {
+  0%, 15% { opacity: 0; transform: scale(.84) translateY(.11em); }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
+}
 
 .festival-section { border-bottom: 1px solid var(--line); padding-block: clamp(38px, 6vw, 76px); }
 .section-heading, .directory-heading { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 14px 24px; margin-bottom: 24px; }
@@ -189,7 +212,8 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px s
 .festival-events { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; list-style: none; }
 .festival-event { min-width: 0; border: 1px solid var(--line); background: #fffcf7; }
 .festival-event article { height: 100%; display: flex; flex-direction: column; }
-.event-photo, .detail-photo { position: relative; overflow: hidden; aspect-ratio: 1.7; background: var(--trim); }
+.event-photo, .detail-photo { position: relative; overflow: hidden; aspect-ratio: 1.44; background: var(--trim); }
+.detail-photo { aspect-ratio: 1.52; }
 .event-photo img, .detail-photo img, .scene-picture img { object-fit: cover; }
 .event-photo span { position: absolute; bottom: 9px; left: 10px; color: var(--paper); background: var(--night); padding: 4px 8px; font: 400 11px/1.4 var(--metadata); }
 .event-card-body { flex: 1; display: flex; flex-direction: column; padding: 15px; }
@@ -208,7 +232,9 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px s
 .story-copy h2 { margin-top: 16px; }
 .story-copy .text-action { margin-top: 10px; }
 .motion-scene { --scene-progress: 0; margin: 0; }
-.scene-picture { position: relative; aspect-ratio: 1.9; overflow: hidden; background: var(--night); }
+.scene-picture { position: relative; aspect-ratio: 1.52; overflow: hidden; background: var(--night); }
+.scene-spotlight { display: none; position: absolute; inset: 0; overflow: hidden; }
+@media (prefers-reduced-motion: no-preference) { .scene-spotlight { display: block; } }
 .festival-story figcaption, .event-detail-intro figcaption { color: var(--soft); margin-top: 8px; font: 400 11px/1.5 var(--metadata); }
 .visitor-section { display: grid; grid-template-columns: minmax(230px, .62fr) minmax(0, 1.35fr); gap: 10px clamp(20px, 4vw, 52px); }
 .visitor-actions { margin-top: 5px; }
@@ -241,7 +267,7 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px s
   .hero-stage { min-height: 0; display: flex; flex-direction: column; align-items: stretch; }
   .hero-copy { max-width: none; padding: 30px 22px 25px; }
   .hero-copy h1 { font-size: clamp(74px, 17vw, 128px); letter-spacing: -.06em; }
-  .hero-media { position: relative; inset: auto; order: 1; aspect-ratio: 1.8; clip-path: none; }
+  .hero-media { position: relative; inset: auto; order: 1; aspect-ratio: 1.58; clip-path: none; }
   .hero-media::after { background: linear-gradient(0deg, rgb(17 25 44 / .55), transparent 30%); }
   .hero-wordmark { top: auto; bottom: 38px; right: 11px; width: 91px; padding: 5px 7px; }
   .festival-story, .visitor-section, .event-detail-intro, .event-detail-body { grid-template-columns: 1fr; }
@@ -255,5 +281,7 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px s
   .hero-facts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .hero-facts dd { font-size: 13px; }
   .festival-events { grid-template-columns: 1fr; }
+  .event-photo { aspect-ratio: 1.55; }
+  .scene-picture { aspect-ratio: 1.24; }
   .category-filters a { padding-inline: 8px; font-size: .82rem; }
 }

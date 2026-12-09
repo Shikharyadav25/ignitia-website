@@ -18,12 +18,14 @@ export default function Home() {
   const [events, setEvents] = useState<Event[] | null>();
   const [attempt, setAttempt] = useState(0);
   const landing = useRef<HTMLDivElement>(null);
+  const hero = useRef<HTMLDivElement>(null);
   const scene = useRef<HTMLElement>(null);
 
   useEffect(() => {
     const sections = landing.current?.querySelectorAll<HTMLElement>("[data-reveal]");
     const picture = scene.current;
-    if (!sections || !picture || !("IntersectionObserver" in window)) return;
+    const stage = hero.current;
+    if (!sections || !picture || !stage || !("IntersectionObserver" in window)) return;
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     let frame = 0;
 
@@ -37,7 +39,10 @@ export default function Home() {
 
     function updateScene() {
       frame = 0;
-      if (!picture || motion.matches) return;
+      if (!picture || !stage || motion.matches) return;
+      const stageBounds = stage.getBoundingClientRect();
+      const heroProgress = Math.max(0, Math.min(1, -stageBounds.top / (stageBounds.height * .65)));
+      stage.style.setProperty("--hero-progress", heroProgress.toFixed(3));
       const { top, height } = picture.getBoundingClientRect();
       const progress = Math.max(0, Math.min(1, (window.innerHeight - top) / (window.innerHeight + height)));
       picture.style.setProperty("--scene-progress", progress.toFixed(3));
@@ -86,13 +91,13 @@ export default function Home() {
   return (
     <div className="landing" ref={landing}>
       <section className="festival-hero" aria-labelledby="festival-title">
-        <div className="hero-stage">
+        <div className="hero-stage" ref={hero}>
           <div className="hero-media">
             <Image src={festivalPhotos.hero.src} alt={festivalPhotos.hero.alt} fill preload sizes="(max-width: 760px) 100vw, 64vw" />
           </div>
           <div className="hero-copy">
             <p className="imprint">PSIT Kanpur <span aria-hidden="true">/</span> Tech &amp; culture festival</p>
-            <h1 id="festival-title">Ignitia</h1>
+            <h1 id="festival-title"><span>Ignitia</span></h1>
             <p className="hero-lede">Coding challenges, hands-on workshops and live performances on the PSIT campus.</p>
             <dl className="hero-facts">
               <div><dt>When</dt><dd>{edition ? formatEditionDates(edition.startsAt, edition.endsAt) : "See the programme"}</dd></div>
@@ -132,8 +137,11 @@ export default function Home() {
         <figure className="motion-scene" ref={scene}>
           <div className="scene-picture">
             <Image src={festivalPhotos.campus.src} alt={festivalPhotos.campus.alt} fill sizes="(max-width: 760px) 94vw, 720px" />
+            <div className="scene-spotlight" aria-hidden="true">
+              <Image src={festivalPhotos.spotlight} alt="" fill sizes="(max-width: 760px) 94vw, 720px" />
+            </div>
           </div>
-          <figcaption>From the PSIT festival archive</figcaption>
+          <figcaption>Stage and audience from the PSIT festival archive</figcaption>
         </figure>
       </section>
 

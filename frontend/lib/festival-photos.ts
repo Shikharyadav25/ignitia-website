@@ -9,7 +9,11 @@ const photos = {
   music: { src: "/festival/music.webp", alt: "A guitarist performing at Ignitia" },
 };
 
-export const festivalPhotos = { hero: photos.stage, campus: photos.crowd };
+export const festivalPhotos = {
+  hero: photos.stage,
+  campus: photos.crowd,
+  spotlight: "/festival/spotlight.webp",
+};
 
 export function eventPhoto(slug: string, category: string) {
   const events: Record<string, typeof photos.stage> = {
