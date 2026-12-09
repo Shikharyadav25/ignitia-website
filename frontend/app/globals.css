@@ -2,16 +2,16 @@
 
 :root {
   color-scheme: dark;
-  --page: #131216;
-  --surface: #211e25;
-  --field: #19171d;
-  --text: #f5efe9;
-  --muted: #c5bdc2;
-  --line: #433a46;
-  --control-border: #827785;
-  --accent: #c8afd9;
-  --action-hover: #e8dceb;
-  --action-text: #221b25;
+  --page: #30263f;
+  --surface: #3d304f;
+  --field: #342844;
+  --text: #e9d9f5;
+  --muted: #ccb8de;
+  --line: #604e73;
+  --control-border: #a48bb9;
+  --accent: #ddbfef;
+  --action-hover: #ebd2fb;
+  --action-text: #362345;
   --serif: var(--heading), Georgia, serif;
   --sans: var(--body), Arial, sans-serif;
   --metadata: var(--mono), monospace;
@@ -37,7 +37,7 @@ nav a:hover { text-decoration: underline; }
 .imprint { font: 400 12px/1.5 var(--metadata); letter-spacing: .065em; text-transform: uppercase; display: flex; gap: 12px; align-items: center; }
 .imprint::before { content: ""; width: 24px; height: 3px; background: var(--accent); }
 h1 { font: 500 clamp(48px, 6vw, 72px)/1.05 var(--serif); letter-spacing: -.025em; margin: 27px 0 16px; }
-.button { display: inline-flex; gap: 30px; align-items: center; background: var(--text); color: var(--action-text); margin-top: 28px; padding: 12px 20px; border-radius: 2px; }
+.button { display: inline-flex; gap: 30px; align-items: center; background: var(--accent); color: var(--action-text); margin-top: 28px; padding: 12px 20px; border-radius: 2px; }
 .button:hover { text-decoration: underline; }
 .button:not(.secondary, :disabled):hover { background: var(--action-hover); }
 h2 { font: 500 clamp(36px, 4vw, 52px)/1.1 var(--serif); letter-spacing: -.02em; }
@@ -98,7 +98,7 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px s
   overflow: hidden;
   margin-top: 14px;
   border: 1px solid var(--line);
-  background: linear-gradient(145deg, #2b2530, #1c1920 75%);
+  background: linear-gradient(145deg, #513b67, #3b2c4c 80%);
 }
 .hero-stage {
   --hero-progress: 0;
@@ -121,7 +121,7 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px s
   inset: 0;
   content: "";
   pointer-events: none;
-  background: linear-gradient(0deg, rgb(19 18 22 / .72), transparent 30%);
+  background: linear-gradient(0deg, rgb(48 38 63 / .72), transparent 30%);
 }
 .hero-copy {
   position: relative;
@@ -276,7 +276,7 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px s
   .hero-copy { max-width: none; padding: 30px 22px 25px; }
   .hero-copy h1 { font-size: clamp(82px, 17.5vw, 136px); letter-spacing: -.035em; }
   .hero-media { position: relative; inset: auto; order: 1; aspect-ratio: 1.32; clip-path: none; }
-  .hero-media::after { background: linear-gradient(0deg, rgb(19 18 22 / .6), transparent 30%); }
+  .hero-media::after { background: linear-gradient(0deg, rgb(48 38 63 / .6), transparent 30%); }
   .hero-wordmark { top: auto; bottom: 38px; right: 11px; width: 91px; padding: 5px 7px; }
   .festival-story, .visitor-section, .event-detail-intro, .event-detail-body { grid-template-columns: 1fr; }
   .event-detail-body .event-booking-box { grid-row: 1; }

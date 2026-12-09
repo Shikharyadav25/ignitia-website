@@ -13,7 +13,7 @@ The printed festival programme informs the typography, colours and schedule layo
 
 ### Colour palette
 
-Charcoal backgrounds pair with warm white text across the site. The hero has a muted plum gradient beside the stage photograph. Event cards, booking panels, the archive and the visitor section share one charcoal surface. Dusty lavender identifies links, labels and keyboard focus.
+Soft plum backgrounds pair with pale lavender type. The hero uses a violet gradient beside the stage photograph. Event cards, booking panels, the archive and the visitor section share one plum surface. Orchid accents identify primary actions and keyboard focus.
 
 ### Layout and components
 
@@ -21,7 +21,7 @@ Charcoal backgrounds pair with warm white text across the site. The hero has a m
 - Dividers are 1px `rule` hairlines. No box-shadows. Corner radius 2px on buttons and inputs, none on images.
 - Event listings pair an illustrative photo with the title, summary, time, venue, fee and registration action. The schedule stays in index rows.
 - Status is text with a small square marker, not a pill. Never convey status by color alone.
-- Primary buttons use warm white with charcoal text. Secondary buttons use a warm white outline. Both are at least 44px high. Links are underlined (1px, offset 3px). Focus uses a 2px lavender outline with 2px offset.
+- Primary buttons use orchid with deep plum text. Secondary buttons use a pale lavender outline. Both are at least 44px high. Links are underlined (1px, offset 3px). Focus uses a 2px lavender outline with 2px offset.
 - Forms: label above the field, hairline border, help and error text below, error in danger with an icon-free text message.
 - The landing page uses a short opening curtain, headline scaling, a Three.js portrait aperture responding to mouse movement and scroll, an angled reveal between stage and audience photos, and below-the-fold reveals. Keep the content accessible by keyboard and show the final layout immediately when reduced motion is enabled.
 
