@@ -79,9 +79,13 @@ class IgnitiaApplicationTests {
     @Test
     void catalogueAndSchedule() throws Exception {
         mvc.perform(get("/api/editions/current")).andExpect(status().isOk()).andExpect(jsonPath("$.name").value("Ignitia"));
-        mvc.perform(get("/api/events")).andExpect(jsonPath("$.length()").value(12));
-        mvc.perform(get("/api/events").param("category","TECHNICAL")).andExpect(jsonPath("$.length()").value(3));
+        mvc.perform(get("/api/events")).andExpect(jsonPath("$.length()").value(14));
+        mvc.perform(get("/api/events").param("category","TECHNICAL")).andExpect(jsonPath("$.length()").value(4));
         mvc.perform(get("/api/events").param("category","invalid")).andExpect(status().isBadRequest());
+        mvc.perform(get("/api/events/circuit-lab")).andExpect(status().isOk())
+                .andExpect(jsonPath("$.feePaise").value(7900)).andExpect(jsonPath("$.demo").value(true));
+        mvc.perform(get("/api/events/stagecraft-workshop")).andExpect(status().isOk())
+                .andExpect(jsonPath("$.feePaise").value(12900)).andExpect(jsonPath("$.registrationOpen").value(true));
         mvc.perform(get("/api/events/missing")).andExpect(status().isNotFound());
         mvc.perform(get("/api/events/demo-1")).andExpect(jsonPath("$.registrationOpen").value(true));
         mvc.perform(get("/api/schedule")).andExpect(jsonPath("$.days[2].date").value("2030-01-01"));
