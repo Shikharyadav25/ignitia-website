@@ -11,7 +11,7 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
 
   const photo = eventPhoto(event.slug, event.category);
   return (
-    <article className="inner event-details">
+    <article className="inner event-details" data-category={event.category}>
       <Link className="text-action" href="/events"><span aria-hidden="true">←</span> All events</Link>
       <div className="event-detail-intro">
         <div>

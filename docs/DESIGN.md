@@ -11,21 +11,9 @@ The printed festival programme informs the typography, colours and schedule layo
 - Numerals in times and fees are tabular.
 - Do not use Inter, Roboto, Poppins, Montserrat, Space Grotesk, or techno fonts. Do not fall back to the browser default look: every family has a proper fallback stack.
 
-### Color tokens (CSS variables on `:root`, mapped into the Tailwind theme)
+### Colour palette
 
-| Token | Value | Use |
-| --- | --- | --- |
-| paper | #F7F3EA | Page background |
-| paper-deep | #EEE7D7 | Alternate bands, placeholders |
-| ink | #151F3A | Text, primary buttons, rules of emphasis |
-| ink-soft | #4B5266 | Secondary text |
-| rule | #D8CFBA | Hairlines (1px) |
-| saffron | #D98324 | Marks, underlines, small fills. Never body text on paper |
-| saffron-deep | #9A5509 | Accent text on paper (passes 4.5:1) |
-| success | #2F6B4F | Confirmed |
-| danger | #A3392B | Errors |
-
-The application uses a light paper theme. The landing hero pairs a warm paper surface with a festival portrait and a dark scrim around the image caption.
+Cream (`#FFF9F1`) is the page background. Plum (`#251638`) is the text colour, and purple (`#622584`) marks primary actions. The opening hero uses a peach, rose and lavender gradient beside the stage photograph. Lavender and mint tint the archive and visitor sections. Event categories have distinct light surfaces and dark labels, with the category written out on each card.
 
 ### Layout and components
 
