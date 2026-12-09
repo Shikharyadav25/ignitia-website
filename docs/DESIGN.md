@@ -25,21 +25,21 @@ The printed festival programme informs the typography, colours and schedule layo
 | success | #2F6B4F | Confirmed |
 | danger | #A3392B | Errors |
 
-No dark mode. No gradients anywhere.
+The application uses a light paper theme. The landing hero uses a navy backdrop and a contrast scrim over the festival photo.
 
 ### Layout and components
 
 - Container max-width 1180px, 12-column grid, 24px gutters, 20px side padding on mobile. Section spacing 96px desktop, 56px mobile. Design at 360px first; check 360, 768, 1280.
 - Dividers are 1px `rule` hairlines. No box-shadows. Corner radius 2px on buttons and inputs, none on images.
-- Event lists are index rows (time, title and summary, venue, fee or status in a row), not card grids.
+- Event listings pair an archive photo with the title, summary, time, venue, fee and registration action. The schedule stays in index rows.
 - Status is text with a small square marker, not a pill. Never convey status by color alone.
 - Buttons: primary is solid ink with paper text; secondary is a 1px ink outline; both 44px minimum height. Links are underlined (1px, offset 3px). Focus ring: 2px ink outline with 2px offset.
 - Forms: label above the field, hairline border, help and error text below, error in danger with an icon-free text message.
-- Motion: 150ms color and underline transitions, one fade for the lightbox. Honor `prefers-reduced-motion`. No parallax, marquee, scroll effects, or entrance animations.
+- The landing page uses a short opening curtain, a scroll-driven crop on the archive photo and below-the-fold reveals. Keep the content accessible by keyboard and show the final layout immediately when reduced motion is enabled.
 
 ### Imagery and copy
 
-- Photos come from the organizers. Until then a placeholder is a flat paper-deep rectangle with a mono caption reading Photo pending. No AI-generated imagery, stock illustrations, blobs, sparkles, or emoji.
+- The hero and performance photos come from the [PSIT Ignitia archive](https://psitche.ac.in/AnnualEvents.php?title=ignitia&c=88). Images for Code Relay and Design Sprint come from the [PSIT internal hackathon archive](https://alumni.psit.ac.in/albums/photos/545713.dz). Use archival captions so photos are not presented as coverage of the sample events.
 - Copy is plain and specific, in sentence case. No superlatives or buzzwords (unleash, ultimate, next-gen, revolutionary). Dates read like `12 Mar, 10:00 IST`; money reads like `₹250`.
 
 ### Accessibility

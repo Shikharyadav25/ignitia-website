@@ -29,7 +29,7 @@ export type Album = {
   assets: { id: number; src: string; thumbSrc: string; alt: string; caption: string | null; width: number; height: number }[];
 };
 
-export type Edition = { name: string; tagline: string | null; venueName: string | null; startsAt: string | null };
+export type Edition = { name: string; tagline: string | null; venueName: string | null; startsAt: string | null; endsAt: string | null };
 
 export async function catalog<T>(path: string): Promise<T | null> {
   const origin = process.env.API_INTERNAL_URL ?? "http://localhost:8080";
@@ -50,3 +50,26 @@ export const formatDay = (value: string) => date.format(new Date(value));
 export const formatTime = (value: string) => time.format(new Date(value)) + " IST";
 export const formatFee = (value: number) => value === 0 ? "Free" : inr.format(value / 100);
 export const formatCategory = (value: string) => value[0] + value.slice(1).toLowerCase();
+
+const dayRange = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Kolkata" });
+
+export function formatEditionDates(startsAt: string | null, endsAt: string | null) {
+  if (!startsAt) return "Dates to be announced";
+  const start = new Date(startsAt);
+  return endsAt ? dayRange.formatRange(start, new Date(endsAt)) : dayRange.format(start);
+}
+
+export function formatEventTime(startsAt: string | null, endsAt: string | null) {
+  if (!startsAt) return "To be announced";
+  const start = formatTime(startsAt);
+  if (!endsAt) return `${formatDay(startsAt)}, ${start}`;
+  if (formatDay(startsAt) !== formatDay(endsAt)) {
+    return `${formatDay(startsAt)}, ${start} – ${formatDay(endsAt)}, ${formatTime(endsAt)}`;
+  }
+  return `${formatDay(startsAt)}, ${start.replace(" IST", "")}–${formatTime(endsAt)}`;
+}
+
+export function registrationLabel(event: Event) {
+  if (event.registrationOpen) return "Registration open";
+  return event.registrationStatus === "CLOSED" ? "Registration closed" : "Registration pending";
+}
